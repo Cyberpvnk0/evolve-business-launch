@@ -25,15 +25,15 @@
   background: #b4adff;
   box-shadow: 0 0 9px #8f80ff8c;
 }
-.sculpture-toggle {
+.sculpture-toggle, .kit-motion-toggle {
   position: absolute; right: 0; top: 0; z-index: 1;
   display: grid; place-items: center;
   width: 44px; height: 44px;
   color: var(--sub); background: #14182bca;
   border: 1px solid #ffffff26; border-radius: 50%;
 }
-.sculpture-toggle .rotation-icon { scale: .75; }
-.sculpture-toggle:hover { color: var(--lime); border-color: #c7ff4a70; }
+.sculpture-toggle .rotation-icon, .kit-motion-toggle .rotation-icon { scale: .75; }
+.sculpture-toggle:hover, .kit-motion-toggle:hover { color: var(--lime); border-color: #c7ff4a70; }
 @keyframes sculpture-float {
   0%, 100% { transform: perspective(900px) translate3d(0, 1px, 0) rotateX(2deg) rotateY(-4deg) rotateZ(-1deg); }
   50% { transform: perspective(900px) translate3d(2px, -7px, 9px) rotateX(-3deg) rotateY(4deg) rotateZ(1.6deg); }

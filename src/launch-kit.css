@@ -74,6 +74,35 @@
   isolation: isolate;
 }
 .kit-art img { width: 88%; height: 140px; object-fit: contain; }
+.kit-eyebrow { position: relative; display: flex; align-items: center; min-height: 44px; margin-bottom: 10px; padding-right: 52px; }
+.kit-eyebrow .kicker { margin: 0; }
+.kit-piece { perspective: 800px; }
+.kit-art { transition: transform 340ms cubic-bezier(.22,.65,.26,1); }
+
+/* A low sway for the bridge, a small orbit for the nodes, a lift for the stacked planes. */
+@keyframes kit-bridge-sway {
+  0%, 100% { transform: perspective(800px) rotateY(-5deg) rotateZ(-1deg) translateY(1px); }
+  50% { transform: perspective(800px) rotateY(5deg) rotateZ(1.4deg) translateY(-3px); }
+}
+@keyframes kit-node-orbit {
+  0%, 100% { transform: perspective(720px) translate3d(-3px, 0, 0) rotateX(2deg) rotateZ(-2deg); }
+  25% { transform: perspective(720px) translate3d(0, -4px, 4px) rotateX(-1deg) rotateZ(1deg); }
+  50% { transform: perspective(720px) translate3d(3px, 0, 0) rotateX(-3deg) rotateZ(2.5deg); }
+  75% { transform: perspective(720px) translate3d(0, 3px, -2px) rotateX(1deg) rotateZ(0deg); }
+}
+@keyframes kit-stack-tilt {
+  0%, 100% { transform: perspective(720px) translateY(2px) rotateX(5deg) rotateY(-1deg); }
+  50% { transform: perspective(720px) translateY(-4px) rotateX(-5deg) rotateY(2deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kit-fulfillment img { animation: kit-bridge-sway 10.4s ease-in-out infinite paused; }
+  .kit-systems img { animation: kit-node-orbit 8.6s ease-in-out -2.1s infinite paused; }
+  .kit-training img { animation: kit-stack-tilt 7.8s ease-in-out -1.3s infinite paused; }
+  .kit-piece.motion-running .kit-art img { animation-play-state: running; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-art { transition: none; transform: none !important; }
+}
 .kit-fulfillment .kit-art { padding: 16px 20px; }
 .kit-fulfillment img { width: 77%; height: clamp(170px, 15vw, 224px); }
 .kit-fulfillment .kit-art::before {

@@ -1,57 +1,63 @@
-// The sculpture is a single responsive image. CSS handles its idle motion;
-// pointer input updates the outer perspective only while the sculpture is visible.
-export function animateHero(sculpture) {
-  const still = matchMedia("(prefers-reduced-motion: reduce)");
-  const pointer = matchMedia("(hover: hover) and (pointer: fine)");
-  const picture = sculpture.querySelector("picture");
-  const toggle = sculpture.querySelector(".sculpture-toggle");
-  let inView = false;
-  let userPaused = false;
-  let running = false;
+// Idle motion is CSS-only. Pointer input tilts a separate layer, at most once per paint.
+function attachGlassTilt(surface, layer, toggle) {
   let frame = 0;
-  let bounds;
-  let tiltX = 0;
-  let tiltY = 0;
-
-  function resetTilt() {
+  let x, y;
+  function reset() {
     cancelAnimationFrame(frame);
     frame = 0;
-    bounds = null;
-    picture.style.removeProperty("transform");
+    layer.style.removeProperty("transform");
   }
   function orient(event) {
-    if (!running || event.pointerType === "touch" || toggle.contains(event.target)) return;
-    bounds ??= sculpture.getBoundingClientRect();
-    const norm = value => Math.max(-1, Math.min(1, value * 2 - 1));
-    tiltX = -5 * norm((event.clientY - bounds.top) / bounds.height);
-    tiltY = 8 * norm((event.clientX - bounds.left) / bounds.width);
+    if (event.pointerType === "touch" || toggle.contains(event.target)) return;
+    x = event.clientX;
+    y = event.clientY;
     if (!frame) frame = requestAnimationFrame(() => {
-      picture.style.transform = `rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg)`;
+      const bounds = surface.getBoundingClientRect();
+      const norm = value => Math.max(-1, Math.min(1, value * 2 - 1));
+      const pitch = -5 * norm((y - bounds.top) / bounds.height);
+      const yaw = 8 * norm((x - bounds.left) / bounds.width);
+      layer.style.transform = `rotateX(${pitch.toFixed(2)}deg) rotateY(${yaw.toFixed(2)}deg)`;
       frame = 0;
     });
   }
+  surface.addEventListener("pointerleave", reset);
+  return enabled => {
+    if (enabled) surface.addEventListener("pointermove", orient, { passive: true });
+    else { surface.removeEventListener("pointermove", orient); reset(); }
+  };
+}
+
+export function animateGlass(surfaces, layerSelector, toggle, description) {
+  if (!surfaces.length || !toggle) return;
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const pointer = matchMedia("(hover: hover) and (pointer: fine)");
+  const visible = new Set();
+  const tilts = new Map(surfaces.map(surface => [
+    surface, attachGlassTilt(surface, surface.querySelector(layerSelector), toggle)
+  ]));
+  let userPaused = false;
+
   function sync() {
-    running = inView && !document.hidden && !userPaused && !still.matches;
-    sculpture.classList.toggle("motion-running", running);
     toggle.hidden = still.matches;
     toggle.classList.toggle("is-paused", userPaused);
-    const label = (userPaused ? "Play" : "Pause") + " sculpture motion";
+    const label = (userPaused ? "Play " : "Pause ") + description;
     toggle.setAttribute("aria-label", label);
     toggle.title = label;
-    sculpture.removeEventListener("pointermove", orient);
-    resetTilt();
-    if (running && pointer.matches) sculpture.addEventListener("pointermove", orient, { passive: true });
+    for (const [surface, enableTilt] of tilts) {
+      const running = visible.has(surface) && !userPaused && !still.matches && !document.hidden;
+      surface.classList.toggle("motion-running", running);
+      enableTilt(running && pointer.matches);
+    }
   }
-  toggle.addEventListener("click", () => { userPaused = !userPaused; sync(); });
-  sculpture.addEventListener("pointerleave", resetTilt);
-  new ResizeObserver(resetTilt).observe(sculpture);
-  new IntersectionObserver(([entry]) => {
-    inView = entry.isIntersecting;
-    bounds = null;
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) visible.add(entry.target);
+      else visible.delete(entry.target);
+    }
     sync();
-  }).observe(sculpture);
-  // Scrolling can move the figure under a stationary pointer without resizing it.
-  window.addEventListener("scroll", () => { bounds = null; }, { passive: true });
+  });
+  surfaces.forEach(surface => observer.observe(surface));
+  toggle.addEventListener("click", () => { userPaused = !userPaused; sync(); });
   document.addEventListener("visibilitychange", sync);
   still.addEventListener("change", sync);
   pointer.addEventListener("change", sync);

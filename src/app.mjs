@@ -1,12 +1,12 @@
 import {exampleSlots,emptyState,transition,emitPreview} from "./booking-model.mjs";
 import {journey} from "./content.mjs";
-import {animateHero} from "./hero-motion.mjs";
+import {animateGlass} from "./hero-motion.mjs";
 const $=(s,root=document)=>root.querySelector(s);
 const $$=(s,root=document)=>[...root.querySelectorAll(s)];
 const safe=(s)=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const viewer=$("#viewer");
-const heroSculpture=$(".sculpture");
-if (heroSculpture) animateHero(heroSculpture);
+animateGlass($$(".sculpture"), "picture", $(".sculpture-toggle"), "sculpture motion");
+animateGlass($$(".kit-piece"), ".kit-art", $(".kit-motion-toggle"), "What You Get graphics");
 let opener;
 function closeViewer(){viewer.close();opener?.focus({preventScroll:true});}
 if(viewer){
