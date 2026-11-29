@@ -8,7 +8,7 @@ The main page, direct booking, callback, confirmation, privacy, terms, and discl
 
 ## What works in this build
 
-The How it works section compares the proposed done-for-you and guided launch packages. Each checklist explains which work Evolve and its contracted provider handle and which tasks the business owner handles. The page also includes a six-scene renter role-play with concern, appointment, and consent choices, curriculum and FAQ accordions, and a calendar-first booking demonstration.
+The package comparison covers three levels. Starter Coaching includes coaching and selected sales resources only. The owner supplies their own systems and service delivery. Guided Launch adds templates and training for an owner-built booking system and Evolve fulfillment. On Done-for-You Launch, Evolve builds and tests the booking system and handles the agreed credit repair and funding work. Lenders make financing decisions. The page also includes a six-scene renter role-play with concern, appointment, and consent choices, curriculum and FAQ accordions, and a calendar-first booking demonstration.
 
 The credit, funding, and Student Testimonials carousels advance one card after five seconds and wrap around. Native scrolling supports swipe, arrows, and keyboard navigation. Each gallery has a play/pause button. Autoplay pauses during interaction, when a viewer is open, and when the gallery is offscreen. With reduced motion enabled, galleries start paused and manual moves are instant. There are 50 credit, 20 funding, and 10 testimonial slots in `src/offer.mjs`. Each rail shows ten labeled placeholders in the preview. ImageGen art direction and prompts are in `artwork.md`.
 
@@ -16,12 +16,12 @@ The browser simulates slot selection, contact validation, rescheduling, cancella
 
 ## Connecting the real funnel
 
-The review build displays the owner's figures for Evolve’s service operation in `companyRecord` in `src/offer.mjs`. The operating history, client count and funding total are company-reported. Before public use, reconcile the attribution with the fulfillment agreement, document the operating dates and unique-client count, and confirm what the funding records measure. The revenue range in the growth section is a prospective owner's planning target for gross revenue. No student performance evidence was provided.
+The review build displays the owner's figures for Evolve’s service operation in `companyRecord` in `src/offer.mjs`. The operating history, client count and funding total are company-reported. Before public use, document the operating dates and unique-client count from Evolve’s records, and confirm whether funding totals measure approvals, limits, or disbursements. The revenue range in the growth section is a prospective owner's planning target for gross revenue. No student performance evidence was provided.
 
 | Input or remaining engineering | How it changes launch behavior |
 | --- | --- |
-| Confirmed legal entity, domain, supported locations, actual curriculum and setup scope, and documented reseller/branding rights | Replace the proposed offer with approved copy and entity-specific legal pages. Review disclosures before opening enrollment. |
-| Authorized, redacted original evidence and media | Add provider attribution, record type, dates, score bureau/model where applicable, release and outcome context. Add founder video, captions and transcript. Publish only usable records. |
+| Confirmed legal entity, domain, supported locations, actual curriculum and package scopes, and approved Evolve white-label customer and program terms | Replace the proposed offer with approved copy and entity-specific legal pages. Review disclosures before opening enrollment. |
+| Authorized, redacted original evidence and media | Attribute customer service evidence to Evolve, and document the record type, dates, score bureau/model where applicable, release and outcome context. Add founder video, captions and transcript. Publish only usable records. |
 | Partner-specific HighLevel location, pipeline, owner, calendar, stage and workflow mappings | Build and test the live server adapter against staging. Retrieve real slots, validate contact/consent on the server, persist idempotency keys, recheck availability, and confirm only from the provider appointment ID. |
 | Durable persistence, authenticated provider events and a retry queue | Isolate partner opportunities and consumer consents. Reconcile duplicate or delayed events and surface failures to an operator. Reschedule/cancel must invalidate old reminders. Assign one owner for confirmation and reminders. |
 | Verified business line, scheduled days, exceptions, ring timeout, support/consumer handoffs and AI booking connection | Test caller ID, the “Potential Evolve Client” whisper, the Partner Program notification, no-answer routing and after-hours behavior. Route to the real booking assistant only when connected. |
@@ -30,4 +30,4 @@ The calendar provider documents date-keyed availability and the sub-account read
 
 ## Review checks
 
-Node tests cover duplicate commands, interrupted-response retry, rejected slots, provider failure, rescheduling, cancellation, distinct callback status, phone routing across EST/EDT, and preview configuration. Browser checks cover five viewport sizes, horizontal overflow, gallery viewing and focus restoration, booking, rescheduling, cancellation, workflow stepping, and callback submission. Browser checks use fictional contact details. Field performance and real provider delivery require live traffic and a connected staging account.
+Node tests cover duplicate commands, interrupted-response retry, rejected slots, provider failure, rescheduling, cancellation, distinct callback status, phone routing across EST/EDT, and preview configuration. Browser checks cover five viewport sizes, horizontal overflow, gallery viewing and focus restoration, booking, rescheduling, cancellation, workflow stepping, and callback submission. Browser checks use fictional contact details. Field performance requires live traffic. Calendar bookings and message delivery require a connected staging account for end-to-end testing.

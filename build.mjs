@@ -9,15 +9,15 @@ const write=(name,value)=>writeFile(new URL(name,dist),value);
 const read=name=>readFile(new URL(name,src),"utf8");
 const [setupLabel,setup]=setupCopy(offer);
 const title="Start a Credit Repair & Funding Business | Evolve Business Launch";
-const desc="Learn to start and run your own credit repair and funding business. Evolve coaches you through finding clients, leading calls, and using white-label fulfillment under your own brand.";
+const desc="Start a credit repair and funding business with Evolve. Compare Starter Coaching with Guided Launch and Done-for-You Launch, which include white-label fulfillment.";
 const brand='<a href="index.html" class="brand"><i class="mark" aria-hidden="true"><b></b><b></b><b></b></i><span>EVOLVE<small>BUSINESS LAUNCH</small></span></a>';
 const html=(title,body,script=true)=>'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#0d1021"><meta name="description" content="'+desc+'"><title>'+title+'</title><link rel="stylesheet" href="style.css"><link rel="icon" href="icon.svg"></head><body>'+body+(script?'<script src="app.js" defer></script>':'')+'</body></html>';
 const sub=(heading,body)=>'<main class="subpage"><div class="wrap">'+brand+'<h1>'+heading+'</h1>'+body+'<p><a class="text-link" href="index.html">Back to Evolve Business Launch</a></p></div></main>';
 const accordion=([label,body])=>'<details><summary>'+label+'</summary><p>'+body+'</p></details>';
 function booking(entry){return '<div class="booking" tabindex="-1" data-entry="'+entry+'" data-consultant="'+preview.consultant+'" data-duration="'+preview.duration+'"><span class="badge">Calendar preview</span><h3>Example consultations</h3><p>Enable JavaScript to try the local booking demonstration.</p></div>'}
 const galleryCopy={
-  credit:["Credit repair results","Before & after","A published comparison needs authorized, redacted evidence, comparable dates, the provider, bureau, and score model."],
-  funding:["Funding results","Funding evidence","An authorized record identifies the provider, period, and exactly what was approved, made available, or disbursed."],
+  credit:["Credit repair results","Before & after","A published comparison needs authorized, redacted evidence, comparable dates, the credit bureau and score model, and attribution to Evolve’s service team."],
+  funding:["Funding results","Funding evidence","An authorized record documents Evolve’s role, the lender’s decision, the period, and what was approved, made available, or disbursed."],
   partner:["Student Testimonials","Student testimonial","This space is reserved for a student’s own account of the program, shared with permission, captions, and a transcript."]
 };
 function gallery(kind) {
@@ -41,16 +41,16 @@ function gallery(kind) {
 }
 const launchKit = [
   {
-    asset: "fulfillment", question: "Who does the work?", title: "Your brand. A delivery team behind it.",
-    detail: "Offer credit repair, personal funding, and business funding under your name. After enrollment, our white-label team handles the agreed report review, dispute assistance, or funding process."
+    asset: "fulfillment", question: "Who does the work?", title: "Your brand. Evolve’s service team.",
+    detail: "On Guided Launch and Done-for-You Launch, your customers work with your brand. After enrollment, Evolve handles the agreed report review, eligible dispute assistance, or funding process."
   },
   {
     asset: "systems", question: "Where do leads go?", title: "One place to see who needs a call.",
-    detail: "A prospect asks about a report error or business financing. Your form captures the request, your calendar shows the booking, and your call list tells you who needs a follow-up."
+    detail: "Build the booking flow with templates on Guided Launch, or have Evolve build and test it on Done-for-You Launch. Your call list shows who booked and who needs a follow-up."
   },
   {
     asset: "training", question: "What do I say?", title: "Take the call with a script you’ve practiced.",
-    detail: "Practice two first calls with the scripts: a renter worried about a collection and a business owner seeking capital. Learn what to ask, what to explain, and when to hand off the case."
+    detail: "Use coaching and sales resources to rehearse a first call. Ask what the prospect needs, explain the service, and agree on the next step."
   }
 ];
 const blocks={phone:preview.displayPhone,setupLabel,setupCopy:setup,booking:booking("landing"),galleries:Object.keys(proof).map(gallery).join(""),
@@ -80,7 +80,7 @@ for(const [name,heading] of [["book","Plan your credit repair & funding launch"]
 for(const [name,heading,body] of [
  ["privacy","Preview privacy","The demonstration processes sample contact fields in your browser. Only the sample appointment status, time, timezone, and opaque references are kept in this tab’s session storage. The hosting provider may process ordinary access logs. The form does not send contact details to Evolve or a CRM."],
  ["terms","Preview terms","This site demonstrates a proposed program. Enrollment is closed. Actual services, roles, availability, and terms must be confirmed in the program agreement before enrollment."],
- ["disclosures","Program disclosures","The contracted provider performs the agreed service work. Lenders make financing decisions. A credit outcome or funding approval for a customer does not establish partner earnings. No earnings timeline or service outcome is promised. All gallery tiles and appointment times in this preview are examples."]
+ ["disclosures","Program disclosures","Starter Coaching includes coaching and selected sales resources. Booking-system setup and Evolve fulfillment are excluded. Guided Launch and Done-for-You Launch include Evolve’s agreed white-label credit repair and funding services. Lenders make financing decisions. A credit outcome or funding approval for a customer does not establish partner earnings. No earnings timeline or service outcome is promised. All gallery tiles and appointment times in this preview are examples."]
 ])await write(name+".html",previewOnly?html(heading+" | Evolve Business Launch",sub(heading,"<p>"+body+"</p>"),false):closed);
 const stylesheets = ["style.css", "packages.css", "service-model.css", "launch-kit.css", "workflow.css", "handoff-map.css", "launch-path.css", "hero-motion.css", "positioning.css"];
 await write("style.css", (await Promise.all(stylesheets.map(read))).join("\n"));
