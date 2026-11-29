@@ -2,3 +2,31 @@
 @media(max-width:950px){.wrap{width:calc(100% - 48px)}.nav{gap:12px}.nav nav{gap:15px}.hero h1{font-size:clamp(51px,6.5vw,66px)}.hero-grid{grid-template-columns:1.15fr 1fr}.two{gap:5%}.offers,.services{gap:12px}.pillars{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:760px){html{scroll-padding-top:12px}.wrap{width:calc(100% - 36px)}.nav{height:66px}.brand span{font-size:22px}.brand small{font-size:.6rem}.mark b{width:27px;height:5px}.nav nav{position:absolute;top:65px;left:0;right:0;display:none;padding:12px 18px;background:#131629;border-bottom:1px solid var(--line)}.nav nav.open{display:grid}.nav nav a{padding:12px 4px}.topcta{display:none}.burger,.mobile-contact{display:inline-flex;align-items:center;justify-content:center;min-height:44px}.mobile-contact{margin-left:auto}.burger{font-size:1.24rem;width:44px}.hero-grid{grid-template-columns:1fr;padding:35px 0 18px}.hero h1{font-size:clamp(45px,10.8vw,70px);line-height:1.02;margin-bottom:18px}.hero h2{font-size:1.34rem}.hero p{font-size:1.035rem;line-height:1.48}.kicker{font-size:.69rem}.actions{gap:12px}.hero .button{padding:0 17px;min-height:52px}.watch{font-size:.9rem;gap:6px}.contact-mini{margin-top:14px}.sculpture{min-height:clamp(240px,62vw,370px);margin-top:4px}.sculpture picture{inset:-5% 5% 5%}.sculpture figcaption{gap:14px}.pillars{padding:16px 0;gap:14px 10px}.pillars div{font-size:.83rem;gap:7px}.section{padding:50px 0}.two,.split-head,.services,.offers,.footer-grid{grid-template-columns:1fr;gap:24px}.split-head{gap:0}.split-head p{justify-self:start;margin:0}.section h2,.subpage h1{font-size:clamp(34px,8.6vw,45px)}.gallery-head{align-items:center}.gallery-head h3{font-size:1.18rem}.round{width:39px;min-height:44px}.tile{flex-basis:82%}.stat{align-items:start;flex-direction:column;gap:12px}.offers article{display:flow-root}.offers img{width:86px;height:95px;float:right;margin:0 0 0 12px}.section p{font-size:1rem}.walkthrough,.demo-body,.booking{padding:20px}.footer-grid{gap:16px}footer{padding-bottom:88px}.subpage{padding:28px 0}.slots{grid-template-columns:1fr 1fr}.sticky{min-height:48px}.rail{scrollbar-width:none}.legend{font-size:.63rem}}
 @media(min-width:761px){.sticky{display:none!important}}@media(max-width:375px){.wrap{width:calc(100% - 32px)}.hero .actions{gap:10px}.hero .button,.watch{font-size:.85rem}.hero .button{padding:0 12px}.controls{gap:3px}.round{width:36px}.counter{font-size:.7rem}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}}.sculpture picture{display:block;inset:0 -2% 7%}.sculpture picture img{position:absolute;inset:0;min-width:0;min-height:0;max-height:100%;object-fit:contain}.preview-tag{display:block;font:600 .72rem/1.4 ui-monospace,monospace;letter-spacing:.06em;color:#c5bbff;margin-top:9px}@media(max-width:760px){.sculpture picture{inset:0 5% 10%}}
+
+/* Native scrolling moves the track. Only the active illustration lifts and catches light. */
+.gallery .rail { position: relative; scroll-padding-inline-start: 3px; }
+.gallery .counter { font-variant-numeric: tabular-nums; min-width: 6ch; text-align: end; }
+.rotation-icon { display: block; width: 12px; height: 14px; border-inline: 4px solid currentColor; }
+.is-paused .rotation-icon {
+  width: 0; height: 0; border: 0; margin-left: 3px;
+  border-block: 7px solid transparent; border-left: 11px solid currentColor;
+}
+.gallery .round:hover { background: #33394e; }
+.gallery .tile { transition: border-color 280ms ease; }
+.gallery .tile-art::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 20%, #bbb7ff16 49%, transparent 73%);
+  opacity: 0; transform: translateX(-15%);
+  transition: opacity 450ms ease, transform 600ms ease-out;
+}
+.gallery .tile.active .tile-art::before { opacity: 1; transform: translateX(9%); }
+.gallery .tile-art i { transition: translate 520ms cubic-bezier(.2,.7,.2,1); }
+.gallery .tile.active .tile-art i { translate: 0 -2px; }
+@media (max-width: 500px) {
+  .gallery-head { flex-wrap: wrap; gap: 4px 10px; }
+  .gallery-head .controls { margin-left: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gallery .tile-art::before, .gallery .tile-art i, .gallery .tile { transition: none; }
+  .gallery .tile.active .tile-art i { translate: none; }
+}

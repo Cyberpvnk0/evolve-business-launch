@@ -1,0 +1,59 @@
+.sculpture {
+  perspective: 950px;
+  perspective-origin: 50% 48%;
+}
+.sculpture picture {
+  transform-origin: 50% 52%;
+  transition: transform 360ms cubic-bezier(.22,.65,.26,1);
+}
+.sculpture picture img { filter: none; }
+.sculpture::before {
+  content: "";
+  position: absolute;
+  bottom: 7%; left: 22%; right: 18%; height: 8%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #665ab343, #0a0c1c40 44%, transparent 72%);
+  pointer-events: none;
+  z-index: -1;
+}
+.sculpture .orbit::after {
+  content: "";
+  position: absolute;
+  top: 15%; right: 13.7%;
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: #b4adff;
+  box-shadow: 0 0 9px #8f80ff8c;
+}
+.sculpture-toggle {
+  position: absolute; right: 0; top: 0; z-index: 1;
+  display: grid; place-items: center;
+  width: 44px; height: 44px;
+  color: var(--sub); background: #14182bca;
+  border: 1px solid #ffffff26; border-radius: 50%;
+}
+.sculpture-toggle .rotation-icon { scale: .75; }
+.sculpture-toggle:hover { color: var(--lime); border-color: #c7ff4a70; }
+@keyframes sculpture-float {
+  0%, 100% { transform: perspective(900px) translate3d(0, 1px, 0) rotateX(2deg) rotateY(-4deg) rotateZ(-1deg); }
+  50% { transform: perspective(900px) translate3d(2px, -7px, 9px) rotateX(-3deg) rotateY(4deg) rotateZ(1.6deg); }
+}
+@keyframes sculpture-orbit {
+  0%,100% { transform: rotate(-22deg) rotateX(10deg) rotateY(-7deg); }
+  50% { transform: rotate(-14deg) rotateX(19deg) rotateY(1deg); }
+}
+@keyframes sculpture-shadow {
+  0%,100% { transform: scaleX(1); opacity: .95; }
+  50% { transform: scaleX(.87); opacity: .65; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sculpture picture img { animation: sculpture-float 8.8s ease-in-out infinite paused; }
+  .sculpture .orbit { animation: sculpture-orbit 8.8s ease-in-out infinite paused; }
+  .sculpture::before { animation: sculpture-shadow 8.8s ease-in-out infinite paused; }
+  .sculpture.motion-running picture img,
+  .sculpture.motion-running .orbit,
+  .sculpture.motion-running::before { animation-play-state: running; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sculpture picture { transition: none; transform: none !important; }
+}

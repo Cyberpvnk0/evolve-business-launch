@@ -1,0 +1,86 @@
+.workflow-story {
+  background: radial-gradient(ellipse at 22% 50%, #25203966, transparent 65%), var(--bg);
+}
+.story-intro {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  align-items: end;
+  gap: 30px;
+  margin-bottom: 24px;
+}
+.story-intro h2, .story-intro p { margin: 0; }
+.story-intro p { justify-self: end; max-width: 42ch; }
+.story-console {
+  overflow: hidden;
+  border: 1px solid #56556f;
+  border-radius: 19px;
+  background: #171b2d;
+  box-shadow: inset 0 1px 0 #ffffff24, 0 14px 32px #06081444;
+}
+.story-toolbar, .story-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding: 13px clamp(16px, 2.4vw, 32px);
+  flex-wrap: wrap;
+}
+.story-toolbar { border-bottom: 1px solid var(--line); }
+.story-toolbar strong { font-size: 1rem; color: var(--text); }
+.story-toolbar span { color: var(--muted); font-size: .86rem; }
+.story-columns { display: grid; grid-template-columns: 1.24fr 1fr; }
+.story-scene, .story-backstage { padding: clamp(20px, 3vw, 42px); min-width: 0; }
+.story-scene {
+  background: radial-gradient(ellipse at 10% 0%, #493b6655, transparent 72%), #222338;
+  display: flex;
+  flex-direction: column;
+}
+.story-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.story-perspective, #story-stage {
+  font: 600 .77rem/1.4 ui-monospace, Consolas, monospace;
+}
+.story-perspective { text-transform: uppercase; letter-spacing: .1em; color: #d7caff; }
+#story-stage { color: var(--muted); }
+.story-progress { display: flex; gap: 4px; margin: 11px 0 clamp(22px, 3vw, 38px); }
+.story-progress i { height: 3px; border-radius: 3px; flex: 1; background: #47495f; }
+.story-progress .complete { background: #ad99ff; }
+.section .story-scene h3 {
+  font-size: clamp(1.75rem, 2.6vw, 2.6rem);
+  line-height: 1.1;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+  margin: 0;
+}
+.story-scene #step-body { margin: 13px 0 20px; color: #e0e2f0; }
+.story-scene #story-example { margin-bottom: 7px; }
+.story-choices { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: auto; }
+.story-choices button { padding: 11px 17px; min-height: 46px; font-size: .94rem; }
+.story-backstage { background: #141827; border-left: 1px solid #48475e; }
+.section .story-backstage h3 { color: var(--text); font-size: 1.32rem; margin-bottom: 21px; }
+.story-role { display: grid; align-items: start; grid-template-columns: 28px 1fr; gap: 12px; }
+.story-role + .story-role { margin-top: 19px; padding-top: 19px; border-top: 1px solid var(--line); }
+.story-role h4 { margin: 0 0 5px; font-size: 1.04rem; }
+.story-role p { margin: 0; font-size: .98rem; line-height: 1.47; }
+.story-role-mark { align-self: start; position: relative; width: 28px; height: 28px; border-radius: 7px; }
+.system-mark { background: #c7ff4a15; color: var(--lime); }
+.owner-mark { background: #bfaeff1a; color: #c9baff; }
+.system-mark::before, .system-mark::after, .owner-mark::before, .owner-mark::after {
+  content: ""; position: absolute; border: 1.5px solid currentColor;
+}
+.system-mark::before { width: 11px; height: 6px; left: 7px; top: 7px; border-radius: 2px; }
+.system-mark::after { width: 11px; height: 4px; left: 7px; top: 16px; border-radius: 2px; }
+.owner-mark::before { width: 6px; height: 6px; top: 5px; left: 10px; border-radius: 50%; }
+.owner-mark::after { width: 13px; height: 6px; top: 16px; left: 6px; border-radius: 9px 9px 2px 2px; }
+.story-footer { border-top: 1px solid var(--line); padding-block: 8px; }
+.story-footer .secondary, .story-play { min-height: 44px; padding: 6px 10px; font-weight: 600; font-size: .9rem; }
+.story-footer .secondary { border: 0; background: transparent; }
+.story-play { background: transparent; color: #d8ceff; border: 0; text-underline-offset: 4px; text-decoration: underline; }
+@media (max-width: 760px) {
+  .story-intro { grid-template-columns: 1fr; gap: 12px; }
+  .story-intro p { justify-self: start; }
+  .story-columns { grid-template-columns: 1fr; }
+  .story-backstage { border-left: 0; border-top: 1px solid #48475e; }
+  .story-scene, .story-backstage { padding: 20px 17px; }
+  .story-toolbar { gap: 4px 14px; }
+  .story-role + .story-role { padding-top: 12px; margin-top: 12px; }
+}

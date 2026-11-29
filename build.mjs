@@ -1,5 +1,6 @@
 import {mkdir,readFile,writeFile,cp} from "node:fs/promises";
 import {offer,preview,proof,setupCopy} from "./src/offer.mjs";
+import { packageComparison } from "./src/packages.mjs";
 import {curriculum,journey,questions,services,launch} from "./src/content.mjs";
 const dist=new URL("./dist/",import.meta.url),src=new URL("./src/",import.meta.url);
 await mkdir(dist,{recursive:true});
@@ -17,19 +18,55 @@ function booking(entry){return '<div class="booking" tabindex="-1" data-entry="'
 const galleryCopy={
   credit:["Credit repair results","Before & after","A published comparison needs authorized, redacted evidence, comparable dates, the provider, bureau, and score model."],
   funding:["Funding results","Funding evidence","An authorized record identifies the provider, period, and exactly what was approved, made available, or disbursed."],
-  partner:["Partner business videos","Partner video","An authorized partner recording needs captions, a transcript, permission, and context for any outcome discussed."]
+  partner:["Student Testimonials","Student testimonial","This space is reserved for a student’s own account of the program, shared with permission, captions, and a transcript."]
 };
-function gallery(kind){const [title,label,context]=galleryCopy[kind];return '<div class="gallery" data-kind="'+kind+'" data-context="'+context+'"><div class="gallery-head"><h3>'+title+'</h3><div class="controls"><span class="counter">1 / 10</span><button class="round prev" aria-label="Previous '+title+'">‹</button><button class="round next" aria-label="Next '+title+'">›</button></div></div><div class="rail">'+proof[kind].slice(0,10).map((r,i)=>{const name=label+' '+String(i+1).padStart(2,"0");return '<button class="tile" data-id="'+r.id+'" data-title="'+name+'"><span class="tile-art" aria-hidden="true"><i></i><i></i></span><strong>'+name+'</strong><small>Placeholder · View context</small></button>'}).join("")+'</div></div>'}
-const groups=[
- ["fulfillment","Your brand and service delivery","Offer the agreed services under your brand. Learn when a customer is ready for the contracted team and what to include in the handoff."],
- ["systems",setupLabel,setup],
- ["training","Training and creative resources","Practice the service explanation and sales call. Use scripts and operating checklists, and turn real customer questions into ad concepts."]
+function gallery(kind) {
+  const [title, label, context] = galleryCopy[kind];
+  const records = proof[kind].slice(0, 10);
+  const tiles = records.map((record, index) => {
+    const name = label + " " + String(index + 1).padStart(2, "0");
+    return `<button class="tile" data-id="${record.id}" data-title="${name}"><span class="tile-art" aria-hidden="true"><i></i><i></i></span><strong>${name}</strong><small>Placeholder · View context</small></button>`;
+  });
+  return `<section class="gallery" aria-roledescription="carousel" aria-labelledby="${kind}-heading" data-kind="${kind}" data-context="${context}">
+    <div class="gallery-head"><h3 id="${kind}-heading">${title}</h3>
+      <div class="controls">
+        <span class="counter">1 / ${records.length}</span>
+        <button class="round rotation" aria-label="Pause ${title} autoplay" title="Pause autoplay"><span class="rotation-icon" aria-hidden="true"></span></button>
+        <button class="round prev" aria-label="Previous slide in ${title}">‹</button>
+        <button class="round next" aria-label="Next slide in ${title}">›</button>
+      </div>
+    </div>
+    <div class="rail">${tiles.join("")}</div>
+  </section>`;
+}
+const launchKit = [
+  {
+    asset: "fulfillment", question: "Who does the work?", title: "Your brand. A delivery team behind it.",
+    detail: "You own the client relationship. Your contracted provider handles the agreed credit repair or funding work after handoff."
+  },
+  {
+    asset: "systems", question: "Where do leads go?", title: "One place to see who needs a call.",
+    detail: "Connect the inquiry form, calendar, and CRM so you can see who booked and who needs follow-up."
+  },
+  {
+    asset: "training", question: "What do I say?", title: "Take the call with a script you’ve practiced.",
+    detail: "Rehearse how to explain the service, ask about fit, and agree on a next step. Keep the call script and handoff checklist at your desk."
+  }
 ];
 const blocks={phone:preview.displayPhone,setupLabel,setupCopy:setup,booking:booking("landing"),galleries:Object.keys(proof).map(gallery).join(""),
- services:services.map(([t,b])=>'<article><h3>'+t+'</h3><p>'+b+'</p></article>').join(""),
- offers:groups.map(([asset,t,b])=>'<article><img src="assets/'+asset+'.webp" width="360" height="160" loading="lazy" alt=""><h3>'+t+'</h3><p>'+b+'</p></article>').join(""),
+ services:services.map(([service, situation, explanation]) =>
+   '<article class="service-scenario"><span class="service-type">' + service +
+   '</span><h3>' + situation + '</h3><p>' + explanation + '</p></article>'
+ ).join(""),
+ offers:launchKit.map(({asset,question,title,detail})=>
+   `<article class="kit-piece kit-${asset}"><div class="kit-art"><img src="assets/${asset}.webp" width="360" height="200" loading="lazy" alt=""></div>
+    <div class="kit-copy"><span class="kit-question">${question}</span><h3>${title}</h3><p>${detail}</p></div></article>`).join(""),
  curriculum:curriculum.filter(([label])=>offer.creativeTrainingIncluded||label!=="Create clearer ads").map(accordion).join(""),
- launch:launch.map(([t,b])=>'<li><strong>'+t+'</strong><small>'+b+'</small></li>').join(""),faq:questions(setup,offer).map(accordion).join("")};
+ launch:launch.map(([title, detail], index) =>
+   '<li><span class="launch-stop" aria-hidden="true">' + String(index + 1).padStart(2, "0") +
+   '</span><div><h3>' + title + '</h3><p>' + detail + '</p></div></li>'
+ ).join(""),faq:questions(setup,offer).map(accordion).join("")};
+blocks.packages = packageComparison(offer);
 const page=(await read("landing.html")).replace(/\{\{(\w+)\}\}/g,(_,k)=>{if(!(k in blocks))throw Error("Missing content: "+k);return blocks[k]});
 const previewOnly=process.env.VERCEL_ENV!=="production";
 const closed=html("Evolve Business Launch",sub("Evolve Business Launch","<p>The partner program is in development. Enrollment and consultation requests are closed.</p>"),false);
@@ -40,10 +77,12 @@ for(const [name,heading,body] of [
  ["terms","Preview terms","This site demonstrates a proposed program. Enrollment is closed. Actual services, roles, availability, and terms must be confirmed in the program agreement before enrollment."],
  ["disclosures","Program disclosures","The contracted provider performs the agreed service work. Lenders make financing decisions. A credit outcome or funding approval for a customer does not establish partner earnings. No earnings timeline or service outcome is promised. All gallery tiles and appointment times in this preview are examples."]
 ])await write(name+".html",previewOnly?html(heading+" | Evolve Business Launch",sub(heading,"<p>"+body+"</p>"),false):closed);
-await write("style.css",await read("style.css"));
+const stylesheets = ["style.css", "packages.css", "service-model.css", "launch-kit.css", "workflow.css", "handoff-map.css", "launch-path.css", "hero-motion.css"];
+await write("style.css", (await Promise.all(stylesheets.map(read))).join("\n"));
 const client=(await read("app.mjs")).replace(/^import .*;$/gm,"");
 const model=(await read("booking-model.mjs")).replace(/^export /gm,"");
-await write("app.js",'"use strict";\n(()=>{\nconst journey='+JSON.stringify(journey)+';\n'+model+'\n'+client+'\n})();');
+const hero=(await read("hero-motion.mjs")).replace(/^export /gm,"");
+await write("app.js",'"use strict";\n(()=>{\nconst journey='+JSON.stringify(journey)+';\n'+model+'\n'+hero+'\n'+client+'\n})();');
 await write("robots.txt","User-agent: *\nDisallow: /\n");
 await write("icon.svg",'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="10" fill="#0d1021"/><path d="M13 10h28l-3 6H10zm-3 11h21l-3 6H7zm-3 11h28l-3 6H4z" fill="#c7ff4a"/></svg>');
 console.log(previewOnly?"Built simulated partner preview in dist":"Built closed production landing page in dist");

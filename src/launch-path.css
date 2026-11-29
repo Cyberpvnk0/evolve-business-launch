@@ -1,0 +1,124 @@
+.launch-path {
+  background: radial-gradient(ellipse at 92% 100%, #322d4c70, transparent 58%), #121526;
+}
+
+.launch-path-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, .8fr);
+  gap: clamp(18px, 5vw, 80px);
+  align-items: end;
+}
+
+.launch-path-intro h2,
+.launch-path-intro p {
+  margin: 0;
+}
+
+.launch-path-intro h2 em {
+  color: var(--lime);
+}
+
+.launch-path-intro p {
+  max-width: 40ch;
+}
+
+.launch-roadmap {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 0;
+  margin: clamp(32px, 4.5vw, 65px) 0 0;
+  isolation: isolate;
+}
+
+.launch-roadmap li {
+  position: relative;
+  padding-right: clamp(14px, 2vw, 32px);
+}
+
+.launch-roadmap li:last-child {
+  padding: 0;
+}
+
+.launch-roadmap li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 24px;
+  right: -24px;
+  top: 23px;
+  height: 2px;
+  background: #756e9c;
+}
+
+.launch-roadmap li:nth-last-child(2)::before {
+  background: linear-gradient(90deg, #756e9c, var(--lime));
+}
+
+.launch-stop {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 19px;
+  border: 1px solid #8881ac;
+  border-radius: 50%;
+  background: #292b43;
+  color: #e5dcff;
+  font: 650 1.05rem/1 ui-monospace, Consolas, monospace;
+}
+
+.launch-roadmap li:last-child .launch-stop {
+  border-color: var(--lime);
+  background: var(--lime);
+  color: #111726;
+}
+
+.launch-roadmap h3 {
+  margin: 0 0 8px;
+  font-size: clamp(1.25rem, 1.6vw, 1.5rem);
+}
+
+.launch-roadmap p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 900px) {
+  .launch-path-intro,
+  .launch-roadmap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .launch-path-intro { gap: 14px; }
+  .launch-path-intro p { max-width: 52ch; }
+
+  .launch-roadmap li {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr);
+    gap: 16px;
+    padding: 0 0 22px;
+  }
+
+  .launch-roadmap li:not(:last-child)::before {
+    top: 21px;
+    bottom: -21px;
+    left: 20px;
+    right: auto;
+    width: 2px;
+    height: auto;
+  }
+
+  .launch-roadmap li:nth-last-child(2)::before {
+    background: linear-gradient(180deg, #756e9c, var(--lime));
+  }
+
+  .launch-stop {
+    width: 42px;
+    height: 42px;
+    margin-bottom: 0;
+  }
+
+  .launch-roadmap h3 { margin: 3px 0 5px; }
+}

@@ -1,9 +1,12 @@
 import {exampleSlots,emptyState,transition,emitPreview} from "./booking-model.mjs";
 import {journey} from "./content.mjs";
+import {animateHero} from "./hero-motion.mjs";
 const $=(s,root=document)=>root.querySelector(s);
 const $$=(s,root=document)=>[...root.querySelectorAll(s)];
 const safe=(s)=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const viewer=$("#viewer");
+const heroSculpture=$(".sculpture");
+if (heroSculpture) animateHero(heroSculpture);
 let opener;
 function closeViewer(){viewer.close();opener?.focus({preventScroll:true});}
 if(viewer){
@@ -11,43 +14,221 @@ if(viewer){
   viewer.addEventListener("close",()=>opener?.focus({preventScroll:true}));
   viewer.addEventListener("click",e=>{if(e.target===viewer && !viewer.matches(":hover")) closeViewer()});
 }
-for(const gallery of $$(".gallery")){
-  const rail=$(".rail",gallery), cards=$$(".tile",rail);
-  const prev=$(".prev",gallery), next=$(".next",gallery), counter=$(".counter",gallery);
-  let active=0;
-  function go(index){active=Math.max(0,Math.min(index,cards.length-1));rail.scrollTo({left:cards[active].offsetLeft-rail.offsetLeft,behavior:"instant"});update();}
-  function update(){
-    cards.forEach((c,i)=>c.classList.toggle("active",i===active));
-    counter.textContent=(active+1)+" / "+cards.length;prev.disabled=active===0;next.disabled=active===cards.length-1;
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const dwellMs = 5000;
+
+function enableCarousel(gallery) {
+  const rail = $(".rail", gallery);
+  const cards = $$(".tile", rail);
+  const count = cards.length;
+  if (count < 2) return;
+  const counter = $(".counter", gallery);
+  const rotation = $(".rotation", gallery);
+  const title = $("h3", gallery).textContent;
+  // Copies fill the viewport through the wrap. Originals remain the keyboard sequence.
+  const copies = cards.slice(0, 3).map(card => {
+    const copy = card.cloneNode(true);
+    copy.tabIndex = -1;
+    copy.setAttribute("aria-hidden", "true");
+    rail.append(copy);
+    return copy;
+  });
+  const slides = [...cards, ...copies];
+  let index = 0;
+  let paused = reducedMotion.matches;
+  let visible = false;
+  let hovered = false;
+  let focused = false;
+  let touching = false;
+  let timer, settleTimer;
+
+  function schedule() {
+    clearTimeout(timer);
+    if (visible && !paused && !hovered && !focused && !touching && !document.hidden && !viewer.open) {
+      timer = setTimeout(() => move(index + 1), dwellMs);
+    }
   }
-  prev.onclick=()=>go(active-1); next.onclick=()=>go(active+1);
-  rail.addEventListener("scroll",()=>{const start=rail.getBoundingClientRect().left;
-    if(rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-2 && active>=cards.length-3){update();return}
-    active=cards.reduce((best,c,i)=>Math.abs(c.getBoundingClientRect().left-start)<Math.abs(cards[best].getBoundingClientRect().left-start)?i:best,0);update();
-  },{passive:true});
-  cards.forEach((card,i)=>{
-    card.onkeydown=e=>{if(["ArrowRight","ArrowLeft"].includes(e.key)){e.preventDefault();go(i+(e.key==="ArrowRight"?1:-1));cards[active].focus({preventScroll:true});}};
-    card.onclick=()=>{opener=card;active=i;update();$("#viewer-content").innerHTML='<div class="sub-label">Proof gallery preview</div><h2 id="viewer-title">'+safe(card.dataset.title)+'</h2><div class="tile-art"><i></i><i></i></div><p>'+safe(gallery.dataset.context)+'</p><small>Placeholder · No customer record or outcome is displayed.</small>';viewer.showModal();emitPreview("partner_proof_opened",card.dataset.id);};
-  }); update();
+  function showIndex(next) {
+    index = (next + count) % count;
+    counter.textContent = (index + 1) + " / " + count;
+    slides.forEach((slide, position) => slide.classList.toggle("active", position % count === index));
+  }
+  function offset(position) {
+    return slides[position].offsetLeft - slides[0].offsetLeft;
+  }
+  function scrollToSlide(position, animated) {
+    rail.scrollTo({ left: offset(position), behavior: animated && !reducedMotion.matches ? "smooth" : "instant" });
+  }
+  function move(target) {
+    // Start the backwards wrap at the visually identical copy, one card beyond the last.
+    if (target < 0) scrollToSlide(count, false);
+    const position = target < 0 ? count - 1 : target;
+    showIndex(position);
+    scrollToSlide(position, true);
+    schedule();
+  }
+  function settle() {
+    const step = offset(1);
+    if (!step) return;
+    const nearest = Math.min(slides.length - 1, Math.max(0, Math.round(rail.scrollLeft / step)));
+    showIndex(nearest);
+    if (nearest >= count) scrollToSlide(index, false);
+    schedule();
+  }
+  rail.addEventListener("scroll", () => {
+    clearTimeout(timer);
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(settle, 130);
+  }, { passive: true });
+  function paintRotation() {
+    const action = paused ? "Play" : "Pause";
+    rotation.setAttribute("aria-label", action + " " + title + " autoplay");
+    rotation.title = action + " autoplay";
+    rotation.classList.toggle("is-paused", paused);
+    schedule();
+  }
+  rotation.onclick = () => {
+    paused = !paused;
+    // An explicit Play should work even while the pointer or focus is on the button.
+    if (!paused) { hovered = false; focused = false; }
+    paintRotation();
+  };
+  $(".prev", gallery).onclick = () => move(index - 1);
+  $(".next", gallery).onclick = () => move(index + 1);
+
+  gallery.addEventListener("pointerenter", event => { hovered = event.pointerType === "mouse"; schedule(); });
+  gallery.addEventListener("pointerleave", () => { hovered = false; schedule(); });
+  gallery.addEventListener("focusin", () => { focused = true; schedule(); });
+  gallery.addEventListener("focusout", event => { focused = gallery.contains(event.relatedTarget); schedule(); });
+  rail.addEventListener("touchstart", () => { touching = true; schedule(); }, { passive: true });
+  for (const type of ["touchend", "touchcancel"]) {
+    rail.addEventListener(type, () => { touching = false; schedule(); }, { passive: true });
+  }
+  reducedMotion.addEventListener("change", event => {
+    if (event.matches) paused = true;
+    paintRotation();
+  });
+  document.addEventListener("visibilitychange", schedule);
+  new MutationObserver(schedule).observe(viewer, { attributes: true, attributeFilter: ["open"] });
+  new IntersectionObserver(([entry]) => {
+    visible = entry.intersectionRatio >= 0.45;
+    schedule();
+  }, { threshold: 0.45 }).observe(rail);
+
+  slides.forEach((slide, position) => {
+    const original = cards[position % count];
+    slide.onclick = () => {
+      // Align copied tiles with their original before opening so focus returns to a visible card.
+      if (position >= count) scrollToSlide(position % count, false);
+      opener = original;
+      $("#viewer-content").innerHTML = '<div class="sub-label">Proof gallery preview</div><h2 id="viewer-title">' + safe(original.dataset.title) + '</h2><div class="tile-art"><i></i><i></i></div><p>' + safe(gallery.dataset.context) + '</p><small>Placeholder · No customer record or outcome is displayed.</small>';
+      viewer.showModal();
+      emitPreview("partner_proof_opened", original.dataset.id);
+    };
+  });
+  rail.addEventListener("keydown", event => {
+    if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+    const position = cards.indexOf(event.target.closest(".tile"));
+    if (position < 0) return;
+    event.preventDefault();
+    move(position + (event.key === "ArrowRight" ? 1 : -1));
+    cards[index].focus({ preventScroll: true });
+  });
+  showIndex(0);
+  paintRotation();
 }
+$$(".gallery").forEach(enableCarousel);
 const burger=$(".burger"),sticky=$(".sticky");
 let heroVisible=true, bookingVisible=false;
-function stickyUpdate(){if(sticky)sticky.hidden=heroVisible||bookingVisible||viewer?.open||$("#menu")?.classList.contains("open")||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);}
+const visibleActions = new Set();
+function stickyUpdate(){if(sticky)sticky.hidden=heroVisible||bookingVisible||visibleActions.size>0||viewer?.open||$("#menu")?.classList.contains("open")||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);}
 if(burger){burger.onclick=()=>{const open=$("#menu").classList.toggle("open");burger.setAttribute("aria-expanded",String(open));burger.setAttribute("aria-label",open?"Close navigation":"Open navigation");stickyUpdate();};
   $$("#menu a").forEach(a=>a.onclick=()=>{if($("#menu").classList.contains("open"))burger.click()});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#menu").classList.contains("open")){burger.click();burger.focus()}});
   for(const [id,set] of [["#hero-actions",v=>heroVisible=v],["#book",v=>bookingVisible=v]])new IntersectionObserver(([entry])=>{set(entry.isIntersecting || (id==="#hero-actions" && entry.boundingClientRect.top>0));stickyUpdate()}).observe($(id));
+  const inlineActions = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) visibleActions.add(entry.target);
+      else visibleActions.delete(entry.target);
+    }
+    stickyUpdate();
+  });
+  $$('main .button[href="#book"], #how, #workflow').forEach(element => inlineActions.observe(element));
   new MutationObserver(stickyUpdate).observe(viewer,{attributes:true,attributeFilter:["open"]});
   document.addEventListener("focusin",stickyUpdate);document.addEventListener("focusout",()=>setTimeout(stickyUpdate));
   $$('a[href="#book"]').forEach(a=>a.addEventListener("click",()=>{emitPreview("partner_cta_clicked",a.closest("section")?.id||"navigation");setTimeout(()=>$(".booking")?.focus({preventScroll:true}),30)}));
 }
-if($("#playDemo")){
-  let step=0,timer;
-  const play=$("#playDemo"),next=$("#nextDemo");
-  function stop(){clearInterval(timer);timer=null}
-  function paint(){const [title,stage,detail]=journey[step];$(".step-count").textContent="Step "+(step+1)+" of "+journey.length+" · "+stage;$("#step-title").textContent=title;$("#step-body").textContent=detail;$(".steps").innerHTML=journey.map((_,i)=>'<span class="'+(i===step?"current":"")+'"></span>').join("");next.disabled=step===journey.length-1;play.textContent=timer?"Pause":next.disabled?"Replay":"Play walkthrough";}
-  function advance(){step=Math.min(step+1,journey.length-1);if(step===journey.length-1)stop();paint()}
-  play.onclick=()=>{if(timer)stop();else {if(step===journey.length-1)step=0;timer=setInterval(advance,4800)}paint()};next.onclick=()=>{stop();advance()};document.addEventListener("visibilitychange",()=>{if(document.hidden){stop();paint()}});paint();
+const workflow = $("#workflow");
+if (workflow) {
+  const next = $("#nextDemo", workflow);
+  const alternate = $("#alternateDemo", workflow);
+  const previous = $("#previousDemo", workflow);
+  const play = $("#playDemo", workflow);
+  let step = 0;
+  let timer;
+  let issue, time, declined;
+
+  function stopWalkthrough() {
+    clearTimeout(timer);
+    timer = undefined;
+    play.textContent = "Play walkthrough";
+  }
+  function personalize(text) {
+    return text.replaceAll("{issue}", issue).replaceAll("{time}", time);
+  }
+  function showScene() {
+    const record = journey[step];
+    const scene = step === journey.length - 1 && declined ? record.declined : record;
+    $("#story-stage", workflow).textContent = (step + 1) + " of " + journey.length + " · " + record.stage;
+    $("#step-title", workflow).textContent = scene.title;
+    $("#step-body", workflow).textContent = personalize(scene.story);
+    $("#system-action", workflow).textContent = personalize(scene.system);
+    $("#owner-action", workflow).textContent = personalize(scene.owner);
+    $("#story-progress", workflow).innerHTML = journey.map((_, i) => i <= step ? '<i class="complete"></i>' : '<i></i>').join("");
+    $("#story-example", workflow).hidden = step !== 2;
+    next.textContent = record.choices[0];
+    alternate.hidden = record.choices.length === 1;
+    alternate.textContent = record.choices[1] || "";
+    previous.disabled = step === 0;
+    play.hidden = step === journey.length - 2 || step === journey.length - 1;
+  }
+  function choose(index) {
+    if (step === journey.length - 1) {
+      step = 0;
+      issue = time = declined = undefined;
+    } else {
+      if (step === 1) issue = index === 0 ? "an unfamiliar account" : "an unexpected balance";
+      if (step === 2) time = journey[step].choices[index];
+      if (step === 4) declined = index === 1;
+      step++;
+    }
+    showScene();
+  }
+  function autoplay() {
+    play.textContent = "Pause walkthrough";
+    timer = setTimeout(() => {
+      const playHadFocus = document.activeElement === play;
+      choose(0);
+      // Stop at the permission question so the visitor makes this decision.
+      if (step < journey.length - 2) autoplay();
+      else {
+        stopWalkthrough();
+        if (playHadFocus) next.focus({preventScroll:true});
+      }
+    }, 6500);
+  }
+  function answer(index) {
+    stopWalkthrough();
+    choose(index);
+    // The secondary choice is absent in some scenes. Keep focus in the scenario.
+    if (index === 1 && alternate.hidden) next.focus({preventScroll:true});
+  }
+  next.onclick = () => answer(0);
+  alternate.onclick = () => answer(1);
+  previous.onclick = () => { stopWalkthrough(); step--; showScene(); if (previous.disabled) next.focus({preventScroll:true}); };
+  play.onclick = () => timer ? stopWalkthrough() : autoplay();
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stopWalkthrough(); });
+  showScene();
 }
 const root=$(".booking");
 if(root){

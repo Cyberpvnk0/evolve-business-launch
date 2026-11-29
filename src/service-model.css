@@ -1,0 +1,122 @@
+.service-model {
+  background: radial-gradient(ellipse at 16% 65%, #34335335, transparent 52%), var(--bg);
+}
+
+.service-model-layout {
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+  gap: clamp(48px, 7vw, 108px);
+  align-items: start;
+}
+
+.service-model-intro h2 {
+  max-width: 15ch;
+  margin-bottom: 14px;
+}
+
+.service-model-intro > p {
+  max-width: 44ch;
+  margin: 0;
+}
+
+.credit-context {
+  margin: clamp(24px, 3vw, 40px) 0 0;
+  padding: 22px 0 0;
+  border-top: 1px solid var(--line);
+  max-width: 440px;
+}
+
+.credit-stat {
+  display: block;
+  color: var(--lime);
+  font-size: clamp(54px, 5vw, 82px);
+  font-weight: 750;
+  letter-spacing: -.065em;
+  line-height: 1;
+}
+
+.credit-distribution {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 4px;
+  max-width: 290px;
+  margin: 14px 0;
+}
+
+.credit-distribution i {
+  height: 10px;
+  border-radius: 3px;
+  background: #373a51;
+}
+
+.credit-distribution i:nth-child(-n + 3) {
+  background: var(--lime);
+}
+
+.credit-context figcaption {
+  max-width: 40ch;
+  font-size: 1.05rem;
+  line-height: 1.4;
+}
+
+.credit-context small {
+  display: block;
+  margin-top: 8px;
+  max-width: 48ch;
+}
+
+.credit-context a {
+  white-space: nowrap;
+  text-underline-offset: 3px;
+}
+
+.service-scenarios {
+  border-block: 1px solid var(--line);
+}
+
+.service-scenario {
+  padding: clamp(18px, 2vw, 30px) 0;
+}
+
+.service-scenario + .service-scenario {
+  border-top: 1px solid var(--line);
+}
+
+.service-type {
+  display: block;
+  margin-bottom: 8px;
+  color: #c9bdff;
+  font: 650 .82rem/1.4 ui-monospace, Consolas, monospace;
+}
+
+.service-scenario h3 {
+  margin: 0 0 6px;
+  font-size: clamp(1.3rem, 1.9vw, 1.7rem);
+  text-wrap: balance;
+}
+
+.service-scenario p {
+  margin: 0;
+  max-width: 50ch;
+}
+
+@media (max-width: 760px) {
+  .service-model-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+  }
+
+  .credit-context {
+    margin-top: 22px;
+    padding-top: 18px;
+  }
+}
+
+.credit-statline { display: flex; align-items: baseline; gap: .35rem 1rem; flex-wrap: wrap; }
+.credit-statline span { font-size: 1.15rem; color: var(--sub); }
+.credit-statline b { color: var(--lime); }
+.service-scenario { --scenario-ink: #c9bcff; }
+.service-scenario:nth-child(2) { --scenario-ink: #99e8fa; }
+.service-scenario:nth-child(3) { --scenario-ink: #cff59d; }
+.service-scenario h3 { color: var(--scenario-ink); }
+.service-type { font-size: .8rem; letter-spacing: .09em; text-transform: uppercase; color: var(--sub); }
