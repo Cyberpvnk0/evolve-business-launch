@@ -8,7 +8,7 @@ export const offer = {
   partnerAgreementApproved: false, supportedOperatingLocations: [], enrollmentEnabled: false
 };
 export const preview = {
-  programName: "Evolve Business Launch", consultant: "Alec", duration: 30,
+  programName: "Evolve Credit Business Coaching", consultant: "Alec", duration: 30,
   displayPhone: "904-123-4567", zone: "America/New_York", businessDays: [], exceptions: [],
   announcement: "Potential Evolve Client", aiEnabled: false, liveStart: 12, liveEnd: 17
 };

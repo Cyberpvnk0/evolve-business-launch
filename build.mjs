@@ -7,11 +7,13 @@ await mkdir(dist,{recursive:true});
 await cp(new URL("./assets/",import.meta.url),new URL("assets/",dist),{recursive:true});
 const write=(name,value)=>writeFile(new URL(name,dist),value);
 const read=name=>readFile(new URL(name,src),"utf8");
-const title="Start a Credit Repair & Funding Business | Evolve Business Launch";
-const desc="Compare Business Launch and Business Launch + Fulfillment. Get branded systems and coaching for your credit repair and funding business, with a choice of who delivers client work.";
-const brand='<a href="index.html" class="brand"><i class="mark" aria-hidden="true"><b></b><b></b><b></b></i><span>EVOLVE<small>BUSINESS LAUNCH</small></span></a>';
+const {programName} = preview;
+const [brandName, ...brandDescription] = programName.split(" ");
+const title = "Start a Credit Repair and Funding Business | " + programName;
+const desc = "Start your own credit repair and funding business. We build your systems, teach you to find clients and close sales, and can do the client work under your business name.";
+const wordmark = href => `<a class="brand" href="${href}" aria-label="${programName} home"><i class="mark" aria-hidden="true"><b></b><b></b><b></b></i><span>${brandName} <small>${brandDescription.join(" ")}</small></span></a>`;
 const html=(title,body,script=true)=>'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#0d1021"><meta name="description" content="'+desc+'"><title>'+title+'</title><link rel="stylesheet" href="style.css"><link rel="icon" href="icon.svg"></head><body>'+body+(script?'<script src="app.js" defer></script>':'')+'</body></html>';
-const sub=(heading,body)=>'<main class="subpage"><div class="wrap">'+brand+'<h1>'+heading+'</h1>'+body+'<p><a class="text-link" href="index.html">Back to Evolve Business Launch</a></p></div></main>';
+const sub=(heading,body)=>'<main class="subpage"><div class="wrap">'+wordmark("index.html")+'<h1>'+heading+'</h1>'+body+'<p><a class="text-link" href="index.html">Back to '+programName+'</a></p></div></main>';
 const accordion=([label,body])=>'<details><summary>'+label+'</summary><p>'+body+'</p></details>';
 function booking(entry){return '<div class="booking" tabindex="-1" data-entry="'+entry+'" data-consultant="'+preview.consultant+'" data-duration="'+preview.duration+'"><span class="badge">Calendar preview</span><h3>Example consultations</h3><p>Enable JavaScript to try the local booking demonstration.</p></div>'}
 const galleryCopy={
@@ -52,7 +54,7 @@ const launchKit = [
     detail: "Use coaching and sales resources to rehearse a first call. Ask what the prospect needs, explain the service, and agree on the next step."
   }
 ];
-const blocks={phone:preview.displayPhone,booking:booking("landing"),galleries:Object.keys(proof).map(gallery).join(""),
+const blocks={programName,homeBrand:wordmark("#top"),phone:preview.displayPhone,booking:booking("landing"),galleries:Object.keys(proof).map(gallery).join(""),
  services:services.map(([service, situation, explanation]) =>
    '<article class="service-scenario"><span class="service-type">' + service +
    '</span><h3>' + situation + '</h3><p>' + explanation + '</p></article>'
@@ -73,14 +75,14 @@ blocks.companyRecord = previewOnly ? `<figure class="company-record" aria-label=
     `<li><strong>${value}</strong><span>${label}</span></li>`).join("")}</ul>
 </figure>` : "";
 const page=(await read("landing.html")).replace(/\{\{(\w+)\}\}/g,(_,k)=>{if(!(k in blocks))throw Error("Missing content: "+k);return blocks[k]});
-const closed=html("Evolve Business Launch",sub("Evolve Business Launch","<p>The partner program is in development. Enrollment and consultation requests are closed.</p>"),false);
+const closed=html(programName,sub(programName,"<p>The coaching program is in development. Enrollment and consultation requests are closed.</p>"),false);
 await write("index.html",previewOnly?html(title,'<a href="#top" class="skip">Skip to content</a>'+page):closed);
-for(const [name,heading] of [["book","Plan your credit repair & funding launch"],["apply","Request a callback"],["confirmation","Your preview request"]])await write(name+".html",previewOnly?html(heading+" | Evolve Business Launch",sub(heading,booking(name))):closed);
+for(const [name,heading] of [["book","Plan your credit repair & funding launch"],["apply","Request a callback"],["confirmation","Your preview request"]])await write(name+".html",previewOnly?html(heading+" | "+programName,sub(heading,booking(name))):closed);
 for(const [name,heading,body] of [
  ["privacy","Preview privacy","The demonstration processes sample contact fields in your browser. Only the sample appointment status, time, timezone, and opaque references are kept in this tab’s session storage. The hosting provider may process ordinary access logs. The form does not send contact details to Evolve or a CRM."],
  ["terms","Preview terms","This site demonstrates a proposed program. Enrollment is closed. Actual services, roles, availability, and terms must be confirmed in the program agreement before enrollment."],
  ["disclosures","Program disclosures","Business Launch and Business Launch + Fulfillment both include branded system setup, sales and operational coaching, and operating procedures tailored to your business. Your business delivers the client work with Business Launch. Evolve delivers the agreed credit repair and funding services under your brand with Business Launch + Fulfillment. Lenders make financing decisions. A credit outcome or funding approval for a customer does not establish partner earnings. No earnings timeline or service outcome is promised. All gallery tiles and appointment times in this preview are examples."]
-])await write(name+".html",previewOnly?html(heading+" | Evolve Business Launch",sub(heading,"<p>"+body+"</p>"),false):closed);
+])await write(name+".html",previewOnly?html(heading+" | "+programName,sub(heading,"<p>"+body+"</p>"),false):closed);
 const stylesheets = ["style.css", "packages.css", "service-model.css", "launch-kit.css", "workflow.css", "handoff-map.css", "launch-path.css", "hero-motion.css", "positioning.css"];
 await write("style.css", (await Promise.all(stylesheets.map(read))).join("\n"));
 const client=(await read("app.mjs")).replace(/^import .*;$/gm,"");
