@@ -1,5 +1,4 @@
 import {exampleSlots,emptyState,transition,emitPreview} from "./booking-model.mjs";
-import {journey} from "./content.mjs";
 import {animateGlass} from "./hero-motion.mjs";
 const $=(s,root=document)=>root.querySelector(s);
 const $$=(s,root=document)=>[...root.querySelectorAll(s)];
@@ -159,76 +158,131 @@ if(burger){burger.onclick=()=>{const open=$("#menu").classList.toggle("open");bu
   $$('a[href="#book"]').forEach(a=>a.addEventListener("click",()=>{emitPreview("partner_cta_clicked",a.closest("section")?.id||"navigation");setTimeout(()=>$(".booking")?.focus({preventScroll:true}),30)}));
 }
 const workflow = $("#workflow");
-if (workflow) {
+if (workflow?.querySelector(".funnel-scene")) {
+  const scenes = ["landing", "calendar", "sale", "fulfillment"].map(name =>
+    workflow.querySelector('[data-demo-scene="' + name + '"]')
+  );
+  const steps = $$("#demo-progress li", workflow);
   const next = $("#nextDemo", workflow);
-  const alternate = $("#alternateDemo", workflow);
   const previous = $("#previousDemo", workflow);
-  const play = $("#playDemo", workflow);
-  let step = 0;
-  let timer;
-  let issue, time, declined;
+  const dates = $("#demo-dates", workflow);
+  const times = $("#demo-times", workflow);
+  const summary = $("#demo-calendar-label", workflow);
+  const booking = $("#demo-booking", workflow);
+  const status = $("#demo-status", workflow);
+  const lead = $("#demo-lead", workflow);
+  const nextLabels = [next.textContent.trim(), "Confirm sample appointment", "Close sample sale", "Start next lead"];
+  const stageNames = ["Landing page", "Pick an appointment", "Sales call", "Evolve fulfillment"];
 
-  function stopWalkthrough() {
-    clearTimeout(timer);
-    timer = undefined;
-    play.textContent = "Play walkthrough";
+  // Fixed example dates are independent of live calendar inventory and visitor timezone.
+  const days = [
+    { short: "Mon", date: "Dec 7", full: "Monday, December 7", times: ["10:00 AM", "1:00 PM", "3:30 PM"] },
+    { short: "Tue", date: "Dec 8", full: "Tuesday, December 8", times: ["9:30 AM", "12:30 PM", "4:00 PM"] },
+    { short: "Wed", date: "Dec 9", full: "Wednesday, December 9", times: ["11:00 AM", "2:00 PM", "4:30 PM"] }
+  ];
+  let step = 0;
+  let leadNumber = 1;
+  let selectedDay = null;
+  let selectedTime = null;
+  let bookedSlot = "";
+
+  function markSelected(button, selected) {
+    button.setAttribute("aria-pressed", String(selected));
+    button.classList.toggle("selected", selected);
   }
-  function personalize(text) {
-    return text.replaceAll("{issue}", issue).replaceAll("{time}", time);
+  function slotDescription() {
+    return days[selectedDay].full + " at " + selectedTime + " Eastern";
   }
-  function showScene() {
-    const record = journey[step];
-    const scene = step === journey.length - 1 && declined ? record.declined : record;
-    $("#story-stage", workflow).textContent = (step + 1) + " of " + journey.length + " · " + record.stage;
-    $("#step-title", workflow).textContent = scene.title;
-    $("#step-body", workflow).textContent = personalize(scene.story);
-    $("#system-action", workflow).textContent = personalize(scene.system);
-    $("#owner-action", workflow).textContent = personalize(scene.owner);
-    $("#story-progress", workflow).innerHTML = journey.map((_, i) => i <= step ? '<i class="complete"></i>' : '<i></i>').join("");
-    $("#story-example", workflow).hidden = step !== 2;
-    next.textContent = record.choices[0];
-    alternate.hidden = record.choices.length === 1;
-    alternate.textContent = record.choices[1] || "";
-    previous.disabled = step === 0;
-    play.hidden = step === journey.length - 2 || step === journey.length - 1;
+  function refreshSelection() {
+    [...dates.children].forEach((button, i) => markSelected(button, i === selectedDay));
+    [...times.children].forEach(button => markSelected(button, button.textContent === selectedTime));
+    if (selectedDay === null) summary.textContent = "Choose a sample date to see times.";
+    else if (selectedTime === null) summary.textContent = "Pick a time for " + days[selectedDay].full + ". All times Eastern.";
+    else summary.textContent = slotDescription();
+    next.disabled = step === 1 && selectedTime === null;
   }
-  function choose(index) {
-    if (step === journey.length - 1) {
-      step = 0;
-      issue = time = declined = undefined;
-    } else {
-      if (step === 1) issue = index === 0 ? "an unfamiliar account" : "an unexpected balance";
-      if (step === 2) time = journey[step].choices[index];
-      if (step === 4) declined = index === 1;
-      step++;
+  function drawTimes() {
+    times.replaceChildren();
+    if (selectedDay === null) return;
+    for (const time of days[selectedDay].times) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "demo-time";
+      button.textContent = time;
+      button.onclick = () => {
+        selectedTime = time;
+        refreshSelection();
+      };
+      times.append(button);
     }
-    showScene();
   }
-  function autoplay() {
-    play.textContent = "Pause walkthrough";
-    timer = setTimeout(() => {
-      const playHadFocus = document.activeElement === play;
-      choose(0);
-      // Stop at the permission question so the visitor makes this decision.
-      if (step < journey.length - 2) autoplay();
-      else {
-        stopWalkthrough();
-        if (playHadFocus) next.focus({preventScroll:true});
+  days.forEach((day, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "demo-date";
+    button.setAttribute("aria-label", day.full);
+    const weekday = document.createElement("span");
+    weekday.className = "demo-day";
+    weekday.textContent = day.short;
+    const date = document.createElement("span");
+    date.className = "demo-date-label";
+    date.textContent = day.date;
+    button.append(weekday, date);
+    button.onclick = () => {
+      if (selectedDay !== index) {
+        selectedDay = index;
+        selectedTime = null;
+        drawTimes();
       }
-    }, 6500);
+      refreshSelection();
+    };
+    dates.append(button);
+  });
+
+  function showScene(moveFocus) {
+    scenes.forEach((scene, index) => { scene.hidden = index !== step; });
+    steps.forEach((item, index) => {
+      item.classList.toggle("active", index === step);
+      item.classList.toggle("complete", index < step);
+      if (index === step) item.setAttribute("aria-current", "step");
+      else item.removeAttribute("aria-current");
+    });
+    lead.textContent = "Sample lead " + String(leadNumber).padStart(2, "0");
+    booking.textContent = bookedSlot;
+    next.textContent = nextLabels[step];
+    previous.disabled = step === 0 || step === scenes.length - 1;
+    previous.hidden = previous.disabled;
+    refreshSelection();
+    status.textContent = lead.textContent + ". Step " + (step + 1) + " of " + scenes.length + ". " + stageNames[step] + ".";
+    if (moveFocus) {
+      const heading = scenes[step].querySelector("h2, h3, h4") || scenes[step];
+      heading.tabIndex = -1;
+      heading.focus();
+    }
   }
-  function answer(index) {
-    stopWalkthrough();
-    choose(index);
-    // The secondary choice is absent in some scenes. Keep focus in the scenario.
-    if (index === 1 && alternate.hidden) next.focus({preventScroll:true});
-  }
-  next.onclick = () => answer(0);
-  alternate.onclick = () => answer(1);
-  previous.onclick = () => { stopWalkthrough(); step--; showScene(); if (previous.disabled) next.focus({preventScroll:true}); };
-  play.onclick = () => timer ? stopWalkthrough() : autoplay();
-  document.addEventListener("visibilitychange", () => { if (document.hidden) stopWalkthrough(); });
-  showScene();
+
+  previous.onclick = () => {
+    if (step !== 1 && step !== 2) return;
+    step--;
+    bookedSlot = "";
+    showScene(true);
+  };
+  next.onclick = () => {
+    if (step === 1) {
+      if (selectedDay === null || selectedTime === null) return;
+      bookedSlot = slotDescription();
+    }
+    if (step === scenes.length - 1) {
+      leadNumber++;
+      selectedDay = null;
+      selectedTime = null;
+      bookedSlot = "";
+      drawTimes();
+      step = 0;
+    } else step++;
+    showScene(true);
+  };
+  showScene(false);
 }
 const root=$(".booking");
 if(root){

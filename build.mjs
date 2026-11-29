@@ -1,7 +1,7 @@
 import {mkdir,readFile,writeFile,cp} from "node:fs/promises";
 import {offer,preview,proof,companyRecord} from "./src/offer.mjs";
 import { packageComparison } from "./src/packages.mjs";
-import {curriculum,journey,questions,services,launch} from "./src/content.mjs";
+import {curriculum,questions,services,launch} from "./src/content.mjs";
 const dist=new URL("./dist/",import.meta.url),src=new URL("./src/",import.meta.url);
 await mkdir(dist,{recursive:true});
 await cp(new URL("./assets/",import.meta.url),new URL("assets/",dist),{recursive:true});
@@ -86,7 +86,7 @@ await write("style.css", (await Promise.all(stylesheets.map(read))).join("\n"));
 const client=(await read("app.mjs")).replace(/^import .*;$/gm,"");
 const model=(await read("booking-model.mjs")).replace(/^export /gm,"");
 const hero=(await read("hero-motion.mjs")).replace(/^export /gm,"");
-await write("app.js",'"use strict";\n(()=>{\nconst journey='+JSON.stringify(journey)+';\n'+model+'\n'+hero+'\n'+client+'\n})();');
+await write("app.js",'"use strict";\n(()=>{\n'+model+'\n'+hero+'\n'+client+'\n})();');
 await write("robots.txt","User-agent: *\nDisallow: /\n");
 await write("icon.svg",'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="10" fill="#0d1021"/><path d="M13 10h28l-3 6H10zm-3 11h21l-3 6H7zm-3 11h28l-3 6H4z" fill="#c7ff4a"/></svg>');
 console.log(previewOnly?"Built simulated partner preview in dist":"Built closed production landing page in dist");

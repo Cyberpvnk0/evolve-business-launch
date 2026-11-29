@@ -26,7 +26,7 @@ export function packageComparison() {
   );
   const delivery = programTiers.map(tier => tier.evolveFulfills
     ? `<td>${included}<span class="delivery-owner">Evolve delivers</span></td>`
-    : '<td><span class="tier-cross" aria-hidden="true">×</span><span class="tier-sr">Not included</span></td>'
+    : '<td><span class="tier-cross" aria-hidden="true">×</span><span class="tier-sr">Not included. </span><span class="delivery-owner">You deliver</span></td>'
   );
   return `<input class="tier-details-toggle" type="checkbox" id="tier-details" aria-controls="compare-packages">
     <label class="tier-details-label" for="tier-details">Show benefit descriptions</label>
@@ -43,11 +43,11 @@ export function packageComparison() {
       <div class="shared-roles">
         ${responsibilities("What we handle", [
           "On both tiers, we set up your systems and teach you how to operate them.",
-          "On Business Launch + Fulfillment, we handle fulfillment and service delivery for credit repair and funding services."
+          "On Business Launch + Fulfillment, we take over the agreed credit repair or funding work after the sale. That gives you time to speak with your next prospect."
         ])}
         ${responsibilities("What you handle", [
-          "On both tiers, you find prospects, take sales calls, and keep clients informed.",
-          "On Business Launch, you deliver the client work. On Business Launch + Fulfillment, you send the client’s intake to Evolve."
+          "On both tiers, you find prospects, lead consultations, and record the sale.",
+          "On Business Launch, you deliver the service and update the client. On Business Launch + Fulfillment, your system routes the case to Evolve."
         ])}
       </div>
     </section>`;
