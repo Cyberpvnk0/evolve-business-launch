@@ -10,7 +10,7 @@ const read=name=>readFile(new URL(name,src),"utf8");
 const {programName} = preview;
 const [brandName, ...brandDescription] = programName.split(" ");
 const title = "Start a Credit Repair and Funding Business | " + programName;
-const desc = "Start your own credit repair and funding business. We build your systems, teach you to find clients and close sales, and can do the client work under your business name.";
+const desc = "Start your own credit repair and funding business. We build your systems, coach you through finding clients and closing sales, and can do the client work under your business name.";
 const wordmark = href => `<a class="brand" href="${href}" aria-label="${programName} home"><i class="mark" aria-hidden="true"><b></b><b></b><b></b></i><span>${brandName} <small>${brandDescription.join(" ")}</small></span></a>`;
 const html=(title,body,script=true)=>'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#0d1021"><meta name="description" content="'+desc+'"><title>'+title+'</title><link rel="stylesheet" href="style.css"><link rel="icon" href="icon.svg"></head><body>'+body+(script?'<script src="app.js" defer></script>':'')+'</body></html>';
 const sub=(heading,body)=>'<main class="subpage"><div class="wrap">'+wordmark("index.html")+'<h1>'+heading+'</h1>'+body+'<p><a class="text-link" href="index.html">Back to '+programName+'</a></p></div></main>';

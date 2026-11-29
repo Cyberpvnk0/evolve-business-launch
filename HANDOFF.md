@@ -1,4 +1,4 @@
-# Evolve Credit Business Coaching preview
+# Evolve Credit Business Academy preview
 
 ## Review
 
