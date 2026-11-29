@@ -1,65 +1,54 @@
-import { setupCopy } from "./offer.mjs";
+import { programTiers } from "./offer.mjs";
 
-const tiers = [
-  {
-    mode: "starter",
-    level: "Tier 1 · Entry level",
-    benefit: "Learn to sell credit repair and funding. Start with coaching, consultation scripts, and a follow-up checklist you can practice with.",
-    setup: "You arrange your own booking tools.",
-    fulfillment: "No white-label fulfillment. You arrange service delivery for your clients."
-  },
-  {
-    mode: "guided",
-    level: "Tier 2 · Guided setup",
-    benefit: "Launch under your own brand and learn the tools as you build. We give you the training, templates, and a checklist to test your setup.",
-    setup: "You build and test your inquiry page, calendar, and follow-up using our templates.",
-    fulfillment: "Included. Evolve delivers credit repair and funding services under your brand."
-  },
-  {
-    mode: "dfy",
-    level: "Tier 3 · Most support",
-    benefit: "Spend your launch time practicing client calls. Give us your brand details and we’ll build your booking system, test it, and show you how to run it.",
-    setup: "Evolve builds and tests your branded inquiry page, calendar, and follow-up for you.",
-    fulfillment: "Included. Evolve delivers credit repair and funding services under your brand."
-  }
+const sharedBenefits = [
+  ["Done-for-you systems setup", "We build and test your branded inquiry page, calendar, sales pipeline, and follow-up messages."],
+  ["Sales training and processes", "Practice the first call and use scripts for follow-up, enrollment, and onboarding."],
+  ["Operating procedures tailored to your brand", "Get Evolve’s proven standard operating procedures adapted to your business and the way you serve clients."],
+  ["Step-by-step business coaching", "Learn how to launch, run day-to-day operations, and plan for more clients."],
+  ["Marketing and creative training", "Learn how to turn customer questions into ads and start conversations with prospects."]
 ];
 
-function renderTier(offer, tier) {
-  const [name] = setupCopy({ ...offer, setupMode: tier.mode });
-  return `<article class="tier-card tier-${tier.mode}" aria-labelledby="tier-${tier.mode}-title">
-    <span class="tier-level">${tier.level}</span>
-    <h3 id="tier-${tier.mode}-title">${name}</h3>
-    <p class="tier-benefit">${tier.benefit}</p>
-    <dl class="tier-inclusions">
-      <div><dt>Booking system</dt><dd>${tier.setup}</dd></div>
-      <div><dt>Client service delivery</dt><dd>${tier.fulfillment}</dd></div>
-    </dl>
-  </article>`;
+const check = '<span class="tier-check" aria-hidden="true">✓</span>';
+const included = check + '<span class="tier-sr">Included</span>';
+
+function responsibilities(heading, items) {
+  return `<div class="package-column"><h4>${heading}</h4><ul>${items.map(item =>
+    `<li><span aria-hidden="true">✓</span>${item}</li>`
+  ).join("")}</ul></div>`;
 }
 
-function checklist(name, side, items) {
-  return `<div class="package-column package-${side}">
-    <h4>${name}</h4>
-    <ul>${items.map(item => `<li><span class="package-tick" aria-hidden="true"></span><span>${item}</span></li>`).join("")}</ul>
-  </div>`;
-}
-
-export function packageComparison(offer) {
-  const team = [];
-  if (offer.fulfillmentAvailable) team.push("We handle fulfillment and service delivery for credit repair and funding services.");
-  if (offer.trainingAvailable) team.push("We coach you through sales calls and give you scripts and customer handoff checklists.");
-  if (offer.creativeTrainingIncluded) team.push("We teach you how to turn common credit and funding questions into ads.");
-  const owner = [
-    "You market your business under your own brand and bring in prospects.",
-    "You take the sales calls, explain the service, and enroll customers.",
-    "You send each enrolled customer’s intake to Evolve and keep the customer updated."
-  ];
-  return `<div class="tier-grid">${tiers.map(tier => renderTier(offer, tier)).join("")}</div>
-    <section class="shared-package" aria-labelledby="white-label-roles">
-      <h3 id="white-label-roles">Who does what on the two white-label tiers?</h3>
+export function packageComparison() {
+  const headers = programTiers.map((tier, index) =>
+    `<th scope="col"><span class="tier-level">Tier ${index + 1}</span><span class="tier-name">${tier.name}</span><span class="tier-promise">${tier.evolveFulfills ? "Evolve delivers for your clients." : "You deliver for your clients."}</span></th>`
+  );
+  const rows = sharedBenefits.map(([title, detail]) =>
+    `<tr><th scope="row"><strong>${title}</strong><small>${detail}</small></th>${programTiers.map(() => `<td>${included}</td>`).join("")}</tr>`
+  );
+  const delivery = programTiers.map(tier => tier.evolveFulfills
+    ? `<td>${included}<span class="delivery-owner">Evolve delivers</span></td>`
+    : '<td><span class="tier-dash" aria-hidden="true">—</span><span class="tier-sr">Not included. </span><span class="delivery-owner">You deliver</span></td>'
+  );
+  return `<input class="tier-details-toggle" type="checkbox" id="tier-details" aria-controls="compare-packages">
+    <label class="tier-details-label" for="tier-details">Show benefit descriptions</label>
+    <div class="comparison-frame"><table class="tier-comparison" id="compare-packages">
+      <caption class="tier-sr">Compare Business Launch and Business Launch + Fulfillment</caption>
+      <colgroup><col class="feature-col"><col><col></colgroup>
+      <thead><tr><th scope="col">What you get</th>${headers.join("")}</tr></thead>
+      <tbody>${rows.join("")}
+        <tr class="fulfillment-row"><th scope="row"><strong>White-label fulfillment by Evolve</strong><small>Credit repair and funding services delivered under your brand.</small></th>${delivery.join("")}</tr>
+      </tbody>
+    </table></div>
+    <section class="shared-package" aria-labelledby="package-roles">
+      <h3 id="package-roles">After a client signs, who does what?</h3>
       <div class="shared-roles">
-        ${checklist("What we handle", "team", team)}
-        ${checklist("What you handle", "owner", owner)}
+        ${responsibilities("What we handle", [
+          "On both tiers, we set up your systems and teach you how to operate them.",
+          "On Business Launch + Fulfillment, we handle fulfillment and service delivery for credit repair and funding services."
+        ])}
+        ${responsibilities("What you handle", [
+          "On both tiers, you find prospects, take sales calls, and keep clients informed.",
+          "On Business Launch, you deliver the client work. On Business Launch + Fulfillment, you send the client’s intake to Evolve."
+        ])}
       </div>
     </section>`;
 }

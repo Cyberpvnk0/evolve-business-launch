@@ -1,5 +1,5 @@
 import {mkdir,readFile,writeFile,cp} from "node:fs/promises";
-import {offer,preview,proof,setupCopy,companyRecord} from "./src/offer.mjs";
+import {offer,preview,proof,companyRecord} from "./src/offer.mjs";
 import { packageComparison } from "./src/packages.mjs";
 import {curriculum,journey,questions,services,launch} from "./src/content.mjs";
 const dist=new URL("./dist/",import.meta.url),src=new URL("./src/",import.meta.url);
@@ -7,9 +7,8 @@ await mkdir(dist,{recursive:true});
 await cp(new URL("./assets/",import.meta.url),new URL("assets/",dist),{recursive:true});
 const write=(name,value)=>writeFile(new URL(name,dist),value);
 const read=name=>readFile(new URL(name,src),"utf8");
-const [setupLabel,setup]=setupCopy(offer);
 const title="Start a Credit Repair & Funding Business | Evolve Business Launch";
-const desc="Start a credit repair and funding business with Evolve. Compare Starter Coaching with Guided Launch and Done-for-You Launch, which include white-label fulfillment.";
+const desc="Compare Business Launch and Business Launch + Fulfillment. Get branded systems and coaching for your credit repair and funding business, with a choice of who delivers client work.";
 const brand='<a href="index.html" class="brand"><i class="mark" aria-hidden="true"><b></b><b></b><b></b></i><span>EVOLVE<small>BUSINESS LAUNCH</small></span></a>';
 const html=(title,body,script=true)=>'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#0d1021"><meta name="description" content="'+desc+'"><title>'+title+'</title><link rel="stylesheet" href="style.css"><link rel="icon" href="icon.svg"></head><body>'+body+(script?'<script src="app.js" defer></script>':'')+'</body></html>';
 const sub=(heading,body)=>'<main class="subpage"><div class="wrap">'+brand+'<h1>'+heading+'</h1>'+body+'<p><a class="text-link" href="index.html">Back to Evolve Business Launch</a></p></div></main>';
@@ -41,19 +40,19 @@ function gallery(kind) {
 }
 const launchKit = [
   {
-    asset: "fulfillment", question: "Who does the work?", title: "Your brand. Evolve’s service team.",
-    detail: "On Guided Launch and Done-for-You Launch, your customers work with your brand. After enrollment, Evolve handles the agreed report review, eligible dispute assistance, or funding process."
+    asset: "fulfillment", question: "Who does the work?", title: "Your brand. Your delivery choice.",
+    detail: "Business Launch equips you to deliver the client work. With Business Launch + Fulfillment, Evolve handles the agreed report review, eligible dispute assistance, or funding process under your brand."
   },
   {
     asset: "systems", question: "Where do leads go?", title: "One place to see who needs a call.",
-    detail: "Build the booking flow with templates on Guided Launch, or have Evolve build and test it on Done-for-You Launch. Your call list shows who booked and who needs a follow-up."
+    detail: "Evolve builds and tests your branded booking flow in either package. Your inquiry form, calendar, and call list show who booked and who needs a follow-up."
   },
   {
     asset: "training", question: "What do I say?", title: "Take the call with a script you’ve practiced.",
     detail: "Use coaching and sales resources to rehearse a first call. Ask what the prospect needs, explain the service, and agree on the next step."
   }
 ];
-const blocks={phone:preview.displayPhone,setupLabel,setupCopy:setup,booking:booking("landing"),galleries:Object.keys(proof).map(gallery).join(""),
+const blocks={phone:preview.displayPhone,booking:booking("landing"),galleries:Object.keys(proof).map(gallery).join(""),
  services:services.map(([service, situation, explanation]) =>
    '<article class="service-scenario"><span class="service-type">' + service +
    '</span><h3>' + situation + '</h3><p>' + explanation + '</p></article>'
@@ -65,8 +64,8 @@ const blocks={phone:preview.displayPhone,setupLabel,setupCopy:setup,booking:book
  launch:launch.map(([title, detail], index) =>
    '<li><span class="launch-stop" aria-hidden="true">' + String(index + 1).padStart(2, "0") +
    '</span><div><h3>' + title + '</h3><p>' + detail + '</p></div></li>'
- ).join(""),faq:questions(setup,offer).map(accordion).join("")};
-blocks.packages = packageComparison(offer);
+ ).join(""),faq:questions(offer).map(accordion).join("")};
+blocks.packages = packageComparison();
 const previewOnly=process.env.VERCEL_ENV!=="production";
 blocks.companyRecord = previewOnly ? `<figure class="company-record" aria-label="Company track record">
   <figcaption>${companyRecord.source}</figcaption>
@@ -80,7 +79,7 @@ for(const [name,heading] of [["book","Plan your credit repair & funding launch"]
 for(const [name,heading,body] of [
  ["privacy","Preview privacy","The demonstration processes sample contact fields in your browser. Only the sample appointment status, time, timezone, and opaque references are kept in this tab’s session storage. The hosting provider may process ordinary access logs. The form does not send contact details to Evolve or a CRM."],
  ["terms","Preview terms","This site demonstrates a proposed program. Enrollment is closed. Actual services, roles, availability, and terms must be confirmed in the program agreement before enrollment."],
- ["disclosures","Program disclosures","Starter Coaching includes coaching and selected sales resources. Booking-system setup and Evolve fulfillment are excluded. Guided Launch and Done-for-You Launch include Evolve’s agreed white-label credit repair and funding services. Lenders make financing decisions. A credit outcome or funding approval for a customer does not establish partner earnings. No earnings timeline or service outcome is promised. All gallery tiles and appointment times in this preview are examples."]
+ ["disclosures","Program disclosures","Business Launch and Business Launch + Fulfillment both include branded system setup, sales and operational coaching, and operating procedures tailored to your business. Your business delivers the client work with Business Launch. Evolve delivers the agreed credit repair and funding services under your brand with Business Launch + Fulfillment. Lenders make financing decisions. A credit outcome or funding approval for a customer does not establish partner earnings. No earnings timeline or service outcome is promised. All gallery tiles and appointment times in this preview are examples."]
 ])await write(name+".html",previewOnly?html(heading+" | Evolve Business Launch",sub(heading,"<p>"+body+"</p>"),false):closed);
 const stylesheets = ["style.css", "packages.css", "service-model.css", "launch-kit.css", "workflow.css", "handoff-map.css", "launch-path.css", "hero-motion.css", "positioning.css"];
 await write("style.css", (await Promise.all(stylesheets.map(read))).join("\n"));

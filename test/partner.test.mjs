@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {transition,emptyState,exampleSlots} from "../src/booking-model.mjs";
-import {preview,offer,proof,setupCopy,phoneRoute} from "../src/offer.mjs";
+import {preview,offer,proof,phoneRoute} from "../src/offer.mjs";
 import {packageComparison} from "../src/packages.mjs";
 const now=Date.parse("2026-06-12T12:00Z"), slots=exampleSlots(now), start=emptyState();
 const make=(type,key,slot)=>({type,key,slot,zone:"America/New_York"});
@@ -30,19 +30,19 @@ test("Eastern phone boundaries, DST, exceptions, and unanswered routing",()=>{
 });
 test("unreleased evidence, proposed setup, and enrollment state",()=>{
   assert.deepEqual(Object.values(proof).map(x=>x.length),[50,20,10]);assert.equal(Object.values(proof).flat().filter(x=>x.approved).length,0);
-  assert.equal(offer.enrollmentEnabled,false);assert.match(setupCopy({...offer,setupMode:"guided"})[0],/Guided/);
+  assert.equal(offer.enrollmentEnabled,false);
 });
-test("the entry tier excludes white-label fulfillment and each launch tier identifies its setup owner", () => {
-  const cards = [...packageComparison(offer).matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g)].map(match => match[1]);
-  assert.equal(cards.length, 3);
-  const [starter, guided, doneForYou] = cards;
-  assert.match(starter, />Starter Coaching<\/h3>/);
-  assert.match(starter, /No white-label fulfillment/);
-  assert.match(guided, />Guided Launch<\/h3>/);
-  assert.match(guided, /You build and test/);
-  assert.match(doneForYou, />Done-for-You Launch<\/h3>/);
-  assert.match(doneForYou, /Evolve builds and tests/);
-  for (const card of [guided, doneForYou]) {
-    assert.match(card, /Evolve delivers credit repair and funding services under your brand/);
+test("the two tiers share every launch benefit and differ only on Evolve fulfillment", () => {
+  const comparison = packageComparison();
+  const names = [...comparison.matchAll(/class="tier-name">([^<]+)</g)].map(match => match[1]);
+  assert.deepEqual(names, ["Business Launch", "Business Launch + Fulfillment"]);
+  const body = comparison.match(/<tbody>([\s\S]+?)<\/tbody>/)[1];
+  const rows = [...body.matchAll(/<tr\b[^>]*>([\s\S]+?)<\/tr>/g)].map(match => match[1]);
+  const fulfillment = rows.pop();
+  assert.match(rows.join(""), /Done-for-you systems setup/);
+  assert.match(rows.join(""), /Operating procedures tailored to your brand/);
+  for (const row of rows) {
+    assert.equal(row.match(/>Included</g)?.length, 2);
   }
+  assert.match(fulfillment, /Not included\.[\s\S]+You deliver[\s\S]+>Included<[\s\S]+Evolve delivers/);
 });

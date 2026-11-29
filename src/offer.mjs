@@ -1,9 +1,9 @@
-/** @typedef {{setupMode:"starter"|"dfy"|"guided", trainingAvailable:boolean, fulfillmentAvailable:boolean,
+/** @typedef {{trainingAvailable:boolean, fulfillmentAvailable:boolean,
  * creativeTrainingIncluded:boolean, managedAdsAvailable:boolean, dfyCreativeIncluded:boolean,
  * partnerAgreementApproved:boolean, supportedOperatingLocations:string[], enrollmentEnabled:boolean}} PartnerOffer */
 /** @type {PartnerOffer} */
 export const offer = {
-  setupMode: "dfy", trainingAvailable: true, fulfillmentAvailable: true,
+  trainingAvailable: true, fulfillmentAvailable: true,
   creativeTrainingIncluded: true, managedAdsAvailable: false, dfyCreativeIncluded: false,
   partnerAgreementApproved: false, supportedOperatingLocations: [], enrollmentEnabled: false
 };
@@ -22,18 +22,10 @@ export const companyRecord = {
     { value: "$10M+", label: "Funding secured for clients" }
   ]
 };
-export function setupCopy(config) {
-  switch (config.setupMode) {
-    case "starter":
-      return ["Starter Coaching", "Begin with business coaching and selected sales resources. You arrange your own systems and service delivery."];
-    case "guided":
-      return ["Guided Launch", "Build your booking system using Evolve’s templates and training. Evolve handles the agreed credit repair and funding work for your clients."];
-    case "dfy":
-      return ["Done-for-You Launch", "Evolve builds and tests your booking system and handles the agreed credit repair and funding work for your clients."];
-    default:
-      throw new Error("Unknown launch package: " + config.setupMode);
-  }
-}
+export const programTiers = [
+  { name: "Business Launch", evolveFulfills: false },
+  { name: "Business Launch + Fulfillment", evolveFulfills: true }
+];
 export function phoneRoute(when, config, intent = "partner", answered = true) {
   if (intent !== "partner") return intent === "support" ? "support-handoff" : "consumer-handoff";
   if (!config.businessDays.length) return "schedule-unconfirmed";
