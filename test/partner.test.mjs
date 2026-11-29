@@ -44,5 +44,6 @@ test("the two tiers share every launch benefit and differ only on Evolve fulfill
   for (const row of rows) {
     assert.equal(row.match(/>Included</g)?.length, 2);
   }
-  assert.match(fulfillment, /Not included\.[\s\S]+You deliver[\s\S]+>Included<[\s\S]+Evolve delivers/);
+  assert.match(fulfillment, />×<[\s\S]+>Not included<[\s\S]+>Included<[\s\S]+Evolve delivers/);
+  assert.doesNotMatch(fulfillment, /You deliver/i);
 });

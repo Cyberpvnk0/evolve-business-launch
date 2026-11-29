@@ -26,7 +26,7 @@ export function packageComparison() {
   );
   const delivery = programTiers.map(tier => tier.evolveFulfills
     ? `<td>${included}<span class="delivery-owner">Evolve delivers</span></td>`
-    : '<td><span class="tier-dash" aria-hidden="true">—</span><span class="tier-sr">Not included. </span><span class="delivery-owner">You deliver</span></td>'
+    : '<td><span class="tier-cross" aria-hidden="true">×</span><span class="tier-sr">Not included</span></td>'
   );
   return `<input class="tier-details-toggle" type="checkbox" id="tier-details" aria-controls="compare-packages">
     <label class="tier-details-label" for="tier-details">Show benefit descriptions</label>

@@ -27,13 +27,14 @@ th:last-child .tier-level { color: var(--lime); }
 .tier-promise, .tier-comparison small { display: block; font-weight: 400; font-size: .95rem; line-height: 1.45; color: var(--sub); }
 .tier-comparison small { margin-top: 4px; max-width: 60ch; }
 .tier-comparison tbody strong { font-size: 1.08rem; line-height: 1.32; }
-.tier-check, .tier-dash {
+.tier-check, .tier-cross {
   display: inline-grid; place-items: center; width: 30px; height: 30px;
   border-radius: 50%; background: #c2b4ff16; color: #d1c4ff; font: 750 1.18rem/1 "Segoe UI", sans-serif;
 }
 td:last-child .tier-check { color: var(--lime); background: #c7ff4a16; }
-.tier-dash { color: var(--muted); background: transparent; }
+.tier-cross { color: #ff858b; background: #ff646b1c; }
 .tier-comparison .fulfillment-row { background: #242b2a; }
+.fulfillment-row td { vertical-align: top; }
 .fulfillment-row th strong { color: var(--lime); }
 .delivery-owner { display: block; margin-top: 4px; color: var(--text); font-size: .94rem; font-weight: 650; }
 .tier-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
@@ -64,7 +65,7 @@ td:last-child .tier-check { color: var(--lime); background: #c7ff4a16; }
   .tier-level { font-size: .65rem; }
   .tier-promise, .tier-comparison small { font-size: .79rem; line-height: 1.38; }
   .tier-comparison tbody strong { font-size: .93rem; }
-  .tier-check, .tier-dash { width: 25px; height: 25px; font-size: 1rem; }
+  .tier-check, .tier-cross { width: 25px; height: 25px; font-size: 1rem; }
   .delivery-owner { font-size: .81rem; }
   .shared-roles { grid-template-columns: 1fr; }
 }
