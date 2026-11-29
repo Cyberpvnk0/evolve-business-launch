@@ -12,6 +12,16 @@ export const preview = {
   displayPhone: "904-123-4567", zone: "America/New_York", businessDays: [], exceptions: [],
   announcement: "Potential Evolve Client", aiEnabled: false, liveStart: 12, liveEnd: 17
 };
+
+// Owner-reported service-company history for the review build. No student outcomes are implied.
+export const companyRecord = {
+  source: "Evolve’s credit repair & funding operation · Company-reported",
+  figures: [
+    { value: "5 years", label: "Running the business" },
+    { value: "3,000+", label: "Clients helped" },
+    { value: "$10M+", label: "Funding secured for clients" }
+  ]
+};
 export function setupCopy(config) {
   return config.setupMode === "dfy"
     ? ["Done-for-you launch setup", "We configure your agreed funnel, calendar, pipeline, and follow-up workflows. Then we test the handoff with you and teach you how to run it."]

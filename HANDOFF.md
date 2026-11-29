@@ -16,6 +16,8 @@ The browser simulates slot selection, contact validation, rescheduling, cancella
 
 ## Connecting the real funnel
 
+The review build displays the owner's figures for Evolve’s service operation in `companyRecord` in `src/offer.mjs`. The operating history, client count and funding total are company-reported. Before public use, reconcile the attribution with the fulfillment agreement, document the operating dates and unique-client count, and confirm what the funding records measure. The revenue range in the growth section is a prospective owner's planning target for gross revenue. No student performance evidence was provided.
+
 | Input or remaining engineering | How it changes launch behavior |
 | --- | --- |
 | Confirmed legal entity, domain, supported locations, actual curriculum and setup scope, and documented reseller/branding rights | Replace the proposed offer with approved copy and entity-specific legal pages. Review disclosures before opening enrollment. |

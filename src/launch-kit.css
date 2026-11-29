@@ -74,8 +74,6 @@
   isolation: isolate;
 }
 .kit-art img { width: 88%; height: 140px; object-fit: contain; }
-.kit-eyebrow { position: relative; display: flex; align-items: center; min-height: 44px; margin-bottom: 10px; padding-right: 52px; }
-.kit-eyebrow .kicker { margin: 0; }
 .kit-piece { perspective: 800px; }
 .kit-art { transition: transform 340ms cubic-bezier(.22,.65,.26,1); }
 

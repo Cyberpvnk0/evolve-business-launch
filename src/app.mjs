@@ -5,8 +5,8 @@ const $=(s,root=document)=>root.querySelector(s);
 const $$=(s,root=document)=>[...root.querySelectorAll(s)];
 const safe=(s)=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const viewer=$("#viewer");
-animateGlass($$(".sculpture"), "picture", $(".sculpture-toggle"), "sculpture motion");
-animateGlass($$(".kit-piece"), ".kit-art", $(".kit-motion-toggle"), "What You Get graphics");
+animateGlass($$(".sculpture"), "picture");
+animateGlass($$(".kit-piece"), ".kit-art");
 let opener;
 function closeViewer(){viewer.close();opener?.focus({preventScroll:true});}
 if(viewer){
@@ -244,7 +244,7 @@ if(root){
   function persist(action){state=transition(state,action,slots);try{sessionStorage.setItem(storageKey,JSON.stringify(state))}catch{}}
   function choose(){selected=null;key=crypto.randomUUID();event("partner_calendar_viewed");
     const zones=[...new Set([zone,"UTC",...(Intl.supportedValuesOf?.("timeZone")||["America/New_York","America/Los_Angeles","Europe/London","Asia/Kolkata"])])];
-    layout(operation==="reschedule"?"Choose a new example time":"Choose an example time",'<p>'+root.dataset.duration+' minutes with '+safe(root.dataset.consultant)+'. Try the flow with sample details. No appointment or message will be created.</p><label>Time zone<select id="zone">'+zones.map(z=>'<option '+(z===zone?"selected":"")+'>'+safe(z)+'</option>').join("")+'</select></label><div class="slots"></div><button class="link" id="callback">'+(operation==="reschedule"?"Keep current time":"Try the callback option")+'</button>');
+    layout(operation==="reschedule"?"Choose a new example time":"Choose an example time",'<p>'+root.dataset.duration+' minutes with '+safe(root.dataset.consultant)+' to discuss starting your own credit repair and funding business. Try the flow with sample details. No appointment or message will be created.</p><label>Time zone<select id="zone">'+zones.map(z=>'<option '+(z===zone?"selected":"")+'>'+safe(z)+'</option>').join("")+'</select></label><div class="slots"></div><button class="link" id="callback">'+(operation==="reschedule"?"Keep current time":"Try the callback option")+'</button>');
     function times(){const list=$(".slots",root);list.innerHTML="";slots.filter(s=>s!==state.record?.slot && Date.parse(s)>Date.now()).forEach(slot=>{const b=document.createElement("button");b.textContent=time(slot);b.onclick=()=>{selected=slot;event("partner_slot_selected");if(operation==="reschedule")reviewChange();else contact();focusTitle()};list.append(b);});}
     $("#zone").onchange=e=>{zone=e.target.value;times()}; $("#callback").onclick=()=>{if(operation==="reschedule")receipt();else{operation="callback";contact()}focusTitle()};times();
   }

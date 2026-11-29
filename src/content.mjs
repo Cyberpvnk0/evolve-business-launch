@@ -4,14 +4,14 @@ export const services = [
   ["Business funding", "A bigger order, but inventory is due first.", "Map out what the owner needs to buy and when. The contracted funding team handles the agreed financing process, and the lender makes the decision."]
 ];
 export const curriculum = [
-  ["Understand the services","Learn customer suitability, the credit repair and funding processes, and the limits of each service."],
-  ["Build your customer journey","Map the path from the first inquiry to the agreed fulfillment handoff."],
-  ["Operate your systems","Use your funnel, forms, calendar, CRM, and follow-up tools."],
-  ["Lead a sales call","Ask useful questions, explain the service, handle objections, and agree on the next step."],
-  ["Create clearer ads","Turn customer questions and authorized proof into hooks, scripts, and creative variations."],
-  ["Work your leads","Review the daily call queue, follow up with permission, and record outcomes."],
-  ["Manage delivery","Handle onboarding, customer updates, and escalation with the contracted service team."],
-  ["Improve the business","Review actual performance and fix weak points in the customer journey."]
+  ["Know which service fits","Practice two different conversations. A renter with an unfamiliar collection may want a report review. A shop owner buying inventory may want to explore business financing. Learn what each provider can do and who makes the final decisions."],
+  ["Find people to talk to","Choose an audience you understand and a problem your service addresses. Practice a short introduction a referral contact could share, with a link to your inquiry page."],
+  ["Get from inquiry to booked call","Submit a sample inquiry, find it on your lead list, and book a test call. Check that the service interest and appointment appear together so you know whom you’re calling and why."],
+  ["Practice the consultation","Ask about the goal and timing. Restate what you heard, explain the appropriate service in plain language, and ask whether the prospect wants to proceed, think it over, or stop there."],
+  ["Create clearer ads","Try writing an ad around a question such as “What can I do about an unfamiliar collection?” Explain what a review can cover and invite the reader to book a conversation."],
+  ["Follow up without losing the thread","After a call, record the outcome, what you agreed to do, and when. Open the due list at the start of your workday and contact only the people who gave permission."],
+  ["Hand off an enrolled customer","Use the intake checklist to gather the agreed details. Route the case to the contracted team, record who owns the next action, and tell the customer how you’ll keep them updated."],
+  ["Grow without losing track of clients","Review the calls still to make and the cases waiting on a handoff or update. If inquiries are piling up, work out where they stall before bringing in more prospects."]
 ];
 export const journey = [
   {
@@ -64,19 +64,20 @@ export const journey = [
   }
 ];
 export const launch = [
-  ["Talk it through", "Meet with Alec to review the services, who delivers them and what you’d handle."],
-  ["Map your launch", "Confirm which services your location supports and agree on responsibilities."],
-  ["Set up shop", "Bring your brand assets, complete the training and put the agreed systems in place."],
-  ["Run a test", "Trace a sample inquiry through booking, follow-up and the handoff to the service team."],
-  ["Work your leads", "Open your call queue, speak with prospects and record the next action after each call."]
+  ["Choose your starting service", "Talk with Alec about whom you want to help. Confirm the services supported in your location, your role, and how much setup you want to handle."],
+  ["Rehearse a customer inquiry", "Put your brand and booking flow in place. Submit a test lead, find it in the call queue, practice the conversation, and check the handoff."],
+  ["Invite your first prospects", "Start with one channel you can work consistently. Ask a referral contact to share the page with interested people, or use an ad to invite inquiries."],
+  ["Take the call and record the next step", "Use the call outline to understand the need. Log a permitted follow-up or, after enrollment, send the authorized intake to the fulfillment team."],
+  ["Build a routine you can grow", "Check today’s calls, follow-ups, and open cases. As inquiries increase, review overdue tasks and provider capacity before expanding your outreach."]
 ];
 export function questions(setup,config) { return [
-  ["Do I need credit repair or funding experience?","You can begin learning without industry experience. You’ll need to complete training and meet the requirements for your role and location."],
+  ["I’ve never worked in credit or funding. Where do I start?","Start with one conversation you can explain clearly. Practice with the service guide and call script, then run a sample customer through booking and handoff. We’ll review the requirements for your role and location before enrollment."],
   ["Will this be my own brand?","Yes, within the provider agreement. We’ll cover branding boundaries, service relationships, and required disclosures before enrollment."],
-  ["Who performs the credit repair and funding work?","The contracted provider performs the agreed service work. You manage customer relationships and communications. Lenders make financing decisions."],
+  ["Do I have to do the credit repair or arrange the financing myself?","The contracted provider handles the agreed report review, eligible dispute assistance, or funding process. You explain the service accurately, seek the customer’s permission, complete the agreed handoff after enrollment, and stay in touch. Lenders make financing decisions."],
   ["Will you set up my website and automations?","With done-for-you launch setup, we configure your agreed funnel, calendar, CRM pipeline, and follow-up. With guided launch setup, you configure those tools using our training and templates."],
   ["Can I learn to configure the systems myself?","Systems training explains how the tools connect and how to operate them. The guided setup option uses the supplied training and resources."],
-  ["Do I need to post on social media every day?","Your acquisition plan can use referrals, advertising, and permitted follow-up. Choose methods you can consistently execute."],
+  ["How do I find prospects if I don’t have an audience?","Start with a group you already understand. Explain the service to potential referral contacts or use the creative training to build an ad around one customer problem. Send interested people to your page and keep track of which conversations lead to booked calls. You’re responsible for outreach."],
+  ["What happens if more customers start coming in?","Your lead list shows upcoming calls and overdue follow-ups. The contracted team performs the agreed service work after each handoff. You monitor open cases and customer updates and confirm delivery capacity before you expand."],
   ["Can you make or manage my ads?", config.managedAdsAvailable ? "Managed advertising is an optional service with its own scope." : "The proposed program includes creative training and starter resources. Custom ad production and campaign management are outside the current preview scope."],
   ["Will AI run the whole business?","AI can assist with defined intake, booking, and routine administration. You handle sales judgment, customer relationships, and business oversight."],
   ["How soon will I make money?","There’s no promised earnings timeline. Outcomes depend on execution, demand, acquisition, sales, and other factors."],

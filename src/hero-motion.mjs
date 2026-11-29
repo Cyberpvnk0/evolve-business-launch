@@ -1,5 +1,5 @@
 // Idle motion is CSS-only. Pointer input tilts a separate layer, at most once per paint.
-function attachGlassTilt(surface, layer, toggle) {
+function attachGlassTilt(surface, layer) {
   let frame = 0;
   let x, y;
   function reset() {
@@ -8,7 +8,7 @@ function attachGlassTilt(surface, layer, toggle) {
     layer.style.removeProperty("transform");
   }
   function orient(event) {
-    if (event.pointerType === "touch" || toggle.contains(event.target)) return;
+    if (event.pointerType === "touch") return;
     x = event.clientX;
     y = event.clientY;
     if (!frame) frame = requestAnimationFrame(() => {
@@ -27,24 +27,18 @@ function attachGlassTilt(surface, layer, toggle) {
   };
 }
 
-export function animateGlass(surfaces, layerSelector, toggle, description) {
-  if (!surfaces.length || !toggle) return;
+export function animateGlass(surfaces, layerSelector) {
+  if (!surfaces.length) return;
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   const pointer = matchMedia("(hover: hover) and (pointer: fine)");
   const visible = new Set();
   const tilts = new Map(surfaces.map(surface => [
-    surface, attachGlassTilt(surface, surface.querySelector(layerSelector), toggle)
+    surface, attachGlassTilt(surface, surface.querySelector(layerSelector))
   ]));
-  let userPaused = false;
 
   function sync() {
-    toggle.hidden = still.matches;
-    toggle.classList.toggle("is-paused", userPaused);
-    const label = (userPaused ? "Play " : "Pause ") + description;
-    toggle.setAttribute("aria-label", label);
-    toggle.title = label;
     for (const [surface, enableTilt] of tilts) {
-      const running = visible.has(surface) && !userPaused && !still.matches && !document.hidden;
+      const running = visible.has(surface) && !still.matches && !document.hidden;
       surface.classList.toggle("motion-running", running);
       enableTilt(running && pointer.matches);
     }
@@ -57,7 +51,6 @@ export function animateGlass(surfaces, layerSelector, toggle, description) {
     sync();
   });
   surfaces.forEach(surface => observer.observe(surface));
-  toggle.addEventListener("click", () => { userPaused = !userPaused; sync(); });
   document.addEventListener("visibilitychange", sync);
   still.addEventListener("change", sync);
   pointer.addEventListener("change", sync);
