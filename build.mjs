@@ -12,7 +12,8 @@ const [brandName, ...brandDescription] = programName.split(" ");
 const title = "Start a Credit Repair and Funding Business | " + programName;
 const desc = "Start your own credit repair and funding business. We build your systems, coach you through finding clients and closing sales, and can do the client work under your business name.";
 const wordmark = href => `<a class="brand" href="${href}" aria-label="${programName} home"><i class="mark" aria-hidden="true"><b></b><b></b><b></b></i><span>${brandName} <small>${brandDescription.join(" ")}</small></span></a>`;
-const html=(title,body,script=true)=>'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#0d1021"><meta name="description" content="'+desc+'"><title>'+title+'</title><link rel="stylesheet" href="style.css"><link rel="icon" href="icon.svg"></head><body>'+body+(script?'<script src="app.js" defer></script>':'')+'</body></html>';
+const demoNotice = '<p class="demo-notice"><strong>Interactive demo</strong><span>Bookings are simulated. Enrollment is closed.</span></p>';
+const html=(title,body,script=true)=>'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#0d1021"><meta name="description" content="'+desc+'"><title>'+title+'</title><link rel="stylesheet" href="style.css"><link rel="icon" href="icon.svg"></head><body>'+demoNotice+body+(script?'<script src="app.js" defer></script>':'')+'</body></html>';
 const sub=(heading,body)=>'<main class="subpage"><div class="wrap">'+wordmark("index.html")+'<h1>'+heading+'</h1>'+body+'<p><a class="text-link" href="index.html">Back to '+programName+'</a></p></div></main>';
 const accordion=([label,body])=>'<details><summary>'+label+'</summary><p>'+body+'</p></details>';
 function booking(entry){return '<div class="booking" tabindex="-1" data-entry="'+entry+'" data-consultant="'+preview.consultant+'" data-duration="'+preview.duration+'"><span class="badge">Calendar preview</span><h3>Example consultations</h3><p>Enable JavaScript to try the local booking demonstration.</p></div>'}
@@ -68,21 +69,19 @@ const blocks={programName,homeBrand:wordmark("#top"),phone:preview.displayPhone,
    '</span><div><h3>' + title + '</h3><p>' + detail + '</p></div></li>'
  ).join(""),faq:questions(offer).map(accordion).join("")};
 blocks.packages = packageComparison();
-const previewOnly=process.env.VERCEL_ENV!=="production";
-blocks.companyRecord = previewOnly ? `<figure class="company-record" aria-label="Company track record">
+blocks.companyRecord = `<figure class="company-record" aria-label="Company track record">
   <figcaption>${companyRecord.source}</figcaption>
   <ul>${companyRecord.figures.map(({value,label}) =>
     `<li><strong>${value}</strong><span>${label}</span></li>`).join("")}</ul>
-</figure>` : "";
+</figure>`;
 const page=(await read("landing.html")).replace(/\{\{(\w+)\}\}/g,(_,k)=>{if(!(k in blocks))throw Error("Missing content: "+k);return blocks[k]});
-const closed=html(programName,sub(programName,"<p>The coaching program is in development. Enrollment and consultation requests are closed.</p>"),false);
-await write("index.html",previewOnly?html(title,'<a href="#top" class="skip">Skip to content</a>'+page):closed);
-for(const [name,heading] of [["book","Plan your credit repair & funding launch"],["apply","Request a callback"],["confirmation","Your preview request"]])await write(name+".html",previewOnly?html(heading+" | "+programName,sub(heading,booking(name))):closed);
+await write("index.html",html(title,'<a href="#top" class="skip">Skip to content</a>'+page));
+for(const [name,heading] of [["book","Plan your credit repair & funding launch"],["apply","Request a callback"],["confirmation","Your preview request"]])await write(name+".html",html(heading+" | "+programName,sub(heading,booking(name))));
 for(const [name,heading,body] of [
  ["privacy","Preview privacy","The demonstration processes sample contact fields in your browser. Only the sample appointment status, time, timezone, and opaque references are kept in this tab’s session storage. The hosting provider may process ordinary access logs. The form does not send contact details to Evolve or a CRM."],
  ["terms","Preview terms","This site demonstrates a proposed program. Enrollment is closed. Actual services, roles, availability, and terms must be confirmed in the program agreement before enrollment."],
  ["disclosures","Program disclosures","Business Launch and Business Launch + Fulfillment both include branded system setup, sales and operational coaching, and operating procedures tailored to your business. Your business delivers the client work with Business Launch. Evolve delivers the agreed credit repair and funding services under your brand with Business Launch + Fulfillment. Lenders make financing decisions. A credit outcome or funding approval for a customer does not establish partner earnings. No earnings timeline or service outcome is promised. All gallery tiles and appointment times in this preview are examples."]
-])await write(name+".html",previewOnly?html(heading+" | "+programName,sub(heading,"<p>"+body+"</p>"),false):closed);
+])await write(name+".html",html(heading+" | "+programName,sub(heading,"<p>"+body+"</p>"),false));
 const stylesheets = ["style.css", "packages.css", "service-model.css", "launch-kit.css", "workflow.css", "handoff-map.css", "launch-path.css", "hero-motion.css", "positioning.css"];
 await write("style.css", (await Promise.all(stylesheets.map(read))).join("\n"));
 const client=(await read("app.mjs")).replace(/^import .*;$/gm,"");
@@ -91,4 +90,4 @@ const hero=(await read("hero-motion.mjs")).replace(/^export /gm,"");
 await write("app.js",'"use strict";\n(()=>{\n'+model+'\n'+hero+'\n'+client+'\n})();');
 await write("robots.txt","User-agent: *\nDisallow: /\n");
 await write("icon.svg",'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="10" fill="#0d1021"/><path d="M13 10h28l-3 6H10zm-3 11h21l-3 6H7zm-3 11h28l-3 6H4z" fill="#c7ff4a"/></svg>');
-console.log(previewOnly?"Built simulated partner preview in dist":"Built closed production landing page in dist");
+console.log("Built interactive Academy demo in dist");

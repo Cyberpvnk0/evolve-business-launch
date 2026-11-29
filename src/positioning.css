@@ -1,3 +1,18 @@
+.demo-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px 12px;
+  margin: 0;
+  padding: 7px 14px;
+  background: #25243a;
+  color: #eeeaff;
+  text-align: center;
+  font-size: .82rem;
+  line-height: 1.4;
+}
+.demo-notice strong { color: var(--lime); }
 .brand { text-transform: uppercase; }
 .brand small { letter-spacing: .13em; }
 .hero-grid { padding-top: clamp(34px, 3.7vw, 58px); }
